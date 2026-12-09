@@ -234,6 +234,9 @@ struct CameraView: View {
             vm.stopSession()
         }
         .fullScreenCover(isPresented: $showGuide, onDismiss: {
+            // A swipe-away dismisses without the Next button, so record the
+            // guide as seen here too or it reopens on every visit.
+            hasSeenCameraGuide = true
             if vm.permissionStatus == .notDetermined {
                 vm.requestPermission()
             }
