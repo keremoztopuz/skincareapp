@@ -91,4 +91,32 @@ struct CatalogueTests {
             .decode(ArticleList.self, from: payload)
         #expect(decoded.articles.first?.createdAt != nil)
     }
+
+    private func article(type: String?) throws -> Articles {
+        let decoded = try CatalogueService.payloadDecoder
+            .decode(ArticleList.self, from: articlePayload)
+        let base = try #require(decoded.articles.first)
+        return Articles(
+            id: base.id, title: base.title, titleTr: base.titleTr,
+            content: base.content, contentTr: base.contentTr,
+            imageUrl: base.imageUrl, readTime: base.readTime, articleType: type,
+            isActive: base.isActive, isFixed: base.isFixed, createdAt: base.createdAt
+        )
+    }
+
+    @Test func everyStoredArticleTypeHasALocalizedBadge() throws {
+        // The values the catalogue stores today. A new one in the database
+        // without a matching key would still show, just untranslated.
+        for type in ["Ingredient", "Tips", "Routine", "Myth", "Product News"] {
+            let key = "article_type_" + type.lowercased().replacingOccurrences(of: " ", with: "_")
+            #expect(NSLocalizedString(key, comment: "") != key, "missing key \(key)")
+            #expect(try article(type: type).localizedType != key)
+        }
+    }
+
+    @Test func anUnknownOrMissingArticleTypeFallsBack() throws {
+        #expect(try article(type: "Seasonal").localizedType == "Seasonal")
+        #expect(try article(type: nil).localizedType == AppStrings.article)
+        #expect(try article(type: "").localizedType == AppStrings.article)
+    }
 }
