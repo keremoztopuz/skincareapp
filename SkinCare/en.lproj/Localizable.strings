@@ -212,6 +212,11 @@
 "content_unavailable" = "Content can't be loaded right now. Please try again later.";
 "product_details" = "Product Details";
 "article" = "Article";
+"article_type_ingredient" = "Ingredient";
+"article_type_tips" = "Tips";
+"article_type_routine" = "Routine";
+"article_type_myth" = "Myth";
+"article_type_product_news" = "Product News";
 "loading_full_details" = "Loading full details...";
 "no_product_description" = "No description available for this product.";
 "edit_profile" = "Edit Profile";
