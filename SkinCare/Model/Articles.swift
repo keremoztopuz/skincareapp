@@ -49,4 +49,14 @@ struct Articles: Identifiable, Codable {
         guard prefersTurkish, let tr = contentTr, !tr.isEmpty else { return content }
         return tr
     }
+
+    /// `article_type` arrives as an English database value ("Tips",
+    /// "Product News"). Known values map to a Localizable.strings key; an
+    /// unknown one is shown as stored rather than hidden.
+    var localizedType: String {
+        guard let type = articleType, !type.isEmpty else { return AppStrings.article }
+        let key = "article_type_" + type.lowercased().replacingOccurrences(of: " ", with: "_")
+        let localized = NSLocalizedString(key, comment: "")
+        return localized == key ? type : localized
+    }
 }
