@@ -171,6 +171,11 @@
 "content_unavailable" = "İçerik şu an yüklenemiyor. Lütfen daha sonra tekrar deneyin.";
 "product_details" = "Ürün Detayları";
 "article" = "Makale";
+"article_type_ingredient" = "İçerik";
+"article_type_tips" = "İpuçları";
+"article_type_routine" = "Rutin";
+"article_type_myth" = "Efsane";
+"article_type_product_news" = "Ürün Haberi";
 "loading_full_details" = "Tüm detaylar yükleniyor...";
 "no_product_description" = "Bu ürün için açıklama yok.";
 "edit_profile" = "Profili Düzenle";
