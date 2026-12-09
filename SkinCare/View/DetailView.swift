@@ -201,7 +201,7 @@ struct ArticleDetailContent: View {
                     .clipShape(RoundedRectangle(cornerRadius: Radius.card))
                 }
 
-                Text(article.articleType ?? AppStrings.article)
+                Text(article.localizedType)
                     .font(.scaled(size: 12, weight: .bold))
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
