@@ -53,7 +53,7 @@ struct CameraView: View {
                                 .font(.scaled(size: 13))
                             Text(subscriptionManager.scansRemaining == 0
                                  ? AppStrings.monthlyScanLimitExpired
-                                 : String(format: AppStrings.scansLeft, subscriptionManager.scansRemaining))
+                                 : String.localizedStringWithFormat(NSLocalizedString("scans_left", comment: ""), subscriptionManager.scansRemaining))
                                 .font(.scaled(size: 13, weight: .medium))
                         }
                         .foregroundColor(subscriptionManager.scansRemaining == 0 ? .brandNegative : .brandPrimary)
