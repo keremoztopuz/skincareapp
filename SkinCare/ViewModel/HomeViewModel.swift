@@ -156,10 +156,10 @@ class HomeViewModel: ObservableObject {
             .sorted { $0.date < $1.date }
             .suffix(10)
 
-        avgOverallScore = Int(totalOverall / count)
-        avgHydration = Int(totalHydration / count)
-        avgOiliness = Int(totalOiliness / count)
-        avgInflammation = Int(totalInflammation / count)
+        avgOverallScore = ScoreFormat.whole(totalOverall / count)
+        avgHydration = ScoreFormat.whole(totalHydration / count)
+        avgOiliness = ScoreFormat.whole(totalOiliness / count)
+        avgInflammation = ScoreFormat.whole(totalInflammation / count)
         scoreTrend = Array(trend)
     }
     
