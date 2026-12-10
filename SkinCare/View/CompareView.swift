@@ -22,7 +22,7 @@ struct CompareView: View {
     private static let deadband: Double = 8
 
     private var analysisInsight: String {
-        let overallDiff = newer.overallScore - older.overallScore
+        let overallDiff = Double(ScoreFormat.wholeChange(from: older.overallScore, to: newer.overallScore))
         let acneDiff    = newer.acneScore    - older.acneScore
         let wrinkleDiff = newer.wrinkleScore - older.wrinkleScore
         var parts: [String] = []
@@ -153,6 +153,7 @@ struct CompareView: View {
         }
         .navigationBarBackButtonHidden(true)
         .interactiveSwipeBack()
+        .statusBarBackground()
     }
 
     // MARK: - Methods
@@ -202,12 +203,12 @@ struct CompareView: View {
     // MARK: - Overall Metric Row (no bars)
     @ViewBuilder
     private func metricRow(label: String, val1: Double, val2: Double, unit: String, higherIsBetter: Bool) -> some View {
-        let diff = Self.scoreChange(older: val1, newer: val2)
+        let diff = Double(ScoreFormat.wholeChange(from: val1, to: val2))
         let improved = higherIsBetter ? diff > 0 : diff < 0
         let diffColor: Color = diff == 0 ? .gray : (improved ? .brandPositive : .brandNegative)
 
         HStack {
-            Text("\(Int(val1))\(unit)")
+            Text("\(ScoreFormat.whole(val1))\(unit)")
                 .font(.scaled(size: 26, weight: .bold))
                 .monospacedDigit()
                 .foregroundColor(.gray)
@@ -236,7 +237,7 @@ struct CompareView: View {
             Spacer()
             // The newer scan is the one the user is asking about, so it
             // carries the emphasis; the older one is the grey reference.
-            Text("\(Int(val2))\(unit)")
+            Text("\(ScoreFormat.whole(val2))\(unit)")
                 .font(.scaled(size: 26, weight: .bold))
                 .monospacedDigit()
                 .foregroundColor(.brandText)
@@ -257,13 +258,13 @@ struct CompareView: View {
     /// numbers ResultView shows without a unit; only the derived metrics
     /// are percentages.
     private func detailRow(label: String, val1: Double, val2: Double, higherIsBetter: Bool, isPercent: Bool = false) -> some View {
-        let diff = Self.scoreChange(older: val1, newer: val2)
+        let diff = Double(ScoreFormat.wholeChange(from: val1, to: val2))
         let improved = higherIsBetter ? diff > 0 : diff < 0
         let diffColor: Color = diff == 0 ? .gray : (improved ? .brandPositive : .brandNegative)
 
         VStack(spacing: 0) {
             HStack(alignment: .center) {
-                Text(isPercent ? ScoreFormat.percent(val1) : "\(Int(val1))")
+                Text(isPercent ? ScoreFormat.percent(val1) : "\(ScoreFormat.whole(val1))")
                     .font(.scaled(size: 16, weight: .bold))
                     .monospacedDigit()
                     .foregroundColor(.gray)
@@ -287,7 +288,7 @@ struct CompareView: View {
                     }
                 }
                 Spacer()
-                Text(isPercent ? ScoreFormat.percent(val2) : "\(Int(val2))")
+                Text(isPercent ? ScoreFormat.percent(val2) : "\(ScoreFormat.whole(val2))")
                     .font(.scaled(size: 16, weight: .bold))
                     .monospacedDigit()
                     .foregroundColor(.brandText)
