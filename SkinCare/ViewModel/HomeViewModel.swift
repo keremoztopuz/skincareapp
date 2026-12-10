@@ -27,6 +27,11 @@ class HomeViewModel: ObservableObject {
     @Published var userName: String = ""
     @Published var articles: [Articles] = []
     @Published var products: [Product] = []
+    /// True when `products` was picked for the latest scan's conditions,
+    /// false when it is the plain catalogue (no scan yet, or no match).
+    @Published var productsArePersonalized = false
+    private var catalogue: [Product] = []
+    private var personalizedForRecord: NSManagedObjectID?
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
 
@@ -75,8 +80,10 @@ class HomeViewModel: ObservableObject {
 
             let (p, a) = try await (fetchedProducts, fetchedArticles)
 
-            self.products = p
+            self.catalogue = p
             self.articles = a
+            self.personalizedForRecord = nil
+            await refreshRecommendations()
         } catch {
             self.errorMessage = AppStrings.loadFailureMessage(for: error)
             AppLog.error("Home cloud fetch failed", error)
@@ -85,6 +92,43 @@ class HomeViewModel: ObservableObject {
         isLoading = false
     }
     
+    /// Picks the home products for the latest scan's worst conditions, using
+    /// the same condition keys and catalogue endpoint as the result screen.
+    /// Falls back to the catalogue when there is no scan or nothing matches.
+    /// Re-runs only when the latest scan changes, so calling it from
+    /// `onAppear` costs nothing on ordinary tab switches.
+    @MainActor
+    func refreshRecommendations(using manager: LocalPersistenceManager? = nil) async {
+        let latest = (manager ?? .shared).fetchAnalysisRecords()
+            .max { ($0.date ?? .distantPast) < ($1.date ?? .distantPast) }
+        guard let latest else {
+            products = catalogue
+            productsArePersonalized = false
+            personalizedForRecord = nil
+            return
+        }
+        guard latest.objectID != personalizedForRecord || products.isEmpty else { return }
+        personalizedForRecord = latest.objectID
+
+        let keys = ConditionDetector.activeConditions(from: latest).prefix(2).map(\.key)
+        var picked: [Product] = []
+        var seen = Set<UUID>()
+        for key in keys {
+            let matches = (try? await CatalogueService.shared.fetchRecommendedProducts(for: key)) ?? []
+            for product in matches where seen.insert(product.id).inserted {
+                picked.append(product)
+            }
+        }
+
+        if picked.isEmpty {
+            products = catalogue
+            productsArePersonalized = false
+        } else {
+            products = picked
+            productsArePersonalized = true
+        }
+    }
+
     @MainActor
     func fetchStatistics(using manager: LocalPersistenceManager? = nil) {
         let records = (manager ?? .shared).fetchAnalysisRecords()
