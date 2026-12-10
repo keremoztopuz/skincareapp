@@ -404,7 +404,8 @@ struct MetricCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: 96)
+        // minHeight, not height: larger text sizes need room to grow.
+        .frame(minHeight: 96)
         .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: Radius.card))
         .cardShadow()
@@ -416,26 +417,8 @@ struct ProductCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: Radius.card)
-                    .fill(Color.brandPrimary.opacity(0.06))
-
-                if let urlString = product.imageUrl, let url = URL(string: urlString) {
-                    AsyncImage(url: url) { image in
-                        image.resizable().scaledToFill()
-                    } placeholder: {
-                        SkeletonBox()
-                    }
-                    .frame(width: 148, height: 132)
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.card))
-                } else {
-                    Image(systemName: "bottle.condiment.fill")
-                        .font(.scaled(size: 40))
-                        .foregroundColor(Color.brandPrimary.opacity(0.2))
-                        .accessibilityHidden(true)
-                }
-            }
-            .frame(width: 148, height: 132)
+            RemoteImage(product.imageUrl)
+                .frame(width: 148, height: 132)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(product.name)
@@ -452,7 +435,8 @@ struct ProductCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(12)
-        .frame(width: 172, height: 222, alignment: .top)
+        .frame(width: 172, alignment: .top)
+        .frame(minHeight: 222, alignment: .top)
         .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: Radius.card))
         .cardShadow()
@@ -464,26 +448,8 @@ struct ArticleCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: Radius.card)
-                    .fill(Color.brandPrimary.opacity(0.06))
-
-                if let urlString = article.imageUrl, let url = URL(string: urlString) {
-                    AsyncImage(url: url) { image in
-                        image.resizable().scaledToFill()
-                    } placeholder: {
-                        SkeletonBox()
-                    }
-                    .frame(width: 258, height: 148)
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.card))
-                } else {
-                    Image(systemName: "newspaper.fill")
-                        .font(.scaled(size: 40))
-                        .foregroundColor(Color.brandPrimary.opacity(0.1))
-                        .accessibilityHidden(true)
-                }
-            }
-            .frame(width: 258, height: 148)
+            RemoteImage(article.imageUrl, symbol: "newspaper.fill")
+                .frame(width: 258, height: 148)
 
             VStack(alignment: .leading, spacing: 4){
                 Text(article.localizedTitle)
@@ -500,7 +466,8 @@ struct ArticleCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(12)
-        .frame(width: 282, height: 246, alignment: .top)
+        .frame(width: 282, alignment: .top)
+        .frame(minHeight: 246, alignment: .top)
         .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: Radius.card))
         .cardShadow()
