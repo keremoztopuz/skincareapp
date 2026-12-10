@@ -54,7 +54,7 @@ class RecentsViewModel: ObservableObject {
         // NSSortDescriptor; no client-side re-sort needed.
         allRecords = LocalPersistenceManager.shared.fetchAnalysisRecords()
         deltas = Dictionary(uniqueKeysWithValues: zip(allRecords, allRecords.dropFirst()).map {
-            ($0.objectID, $0.overallScore - $1.overallScore)
+            ($0.objectID, Double(ScoreFormat.wholeChange(from: $1.overallScore, to: $0.overallScore)))
         })
         let filtered = applyFilter(allRecords)
         if isPremium {
