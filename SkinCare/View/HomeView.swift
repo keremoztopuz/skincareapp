@@ -118,9 +118,9 @@ struct HomeView: View {
                                 spacing: 12
                             ) {
                                 MetricCard(value: vm.hasStatistics ? "\(vm.avgOverallScore)" : "—", label: AppStrings.overallScore, progress: vm.hasStatistics ? Double(vm.avgOverallScore) : nil)
-                                MetricCard(value: vm.hasStatistics ? "\(vm.avgHydration)%" : "—", label: AppStrings.hydration, progress: vm.hasStatistics ? Double(vm.avgHydration) : nil)
-                                MetricCard(value: vm.hasStatistics ? "\(vm.avgOiliness)%" : "—", label: AppStrings.oiliness, progress: vm.hasStatistics ? Double(vm.avgOiliness) : nil)
-                                MetricCard(value: vm.hasStatistics ? "\(vm.avgInflammation)%" : "—", label: AppStrings.inflammation, progress: vm.hasStatistics ? Double(vm.avgInflammation) : nil)
+                                MetricCard(value: vm.hasStatistics ? ScoreFormat.percent(vm.avgHydration) : "—", label: AppStrings.hydration, progress: vm.hasStatistics ? Double(vm.avgHydration) : nil)
+                                MetricCard(value: vm.hasStatistics ? ScoreFormat.percent(vm.avgOiliness) : "—", label: AppStrings.oiliness, progress: vm.hasStatistics ? Double(vm.avgOiliness) : nil)
+                                MetricCard(value: vm.hasStatistics ? ScoreFormat.percent(vm.avgInflammation) : "—", label: AppStrings.inflammation, progress: vm.hasStatistics ? Double(vm.avgInflammation) : nil)
                             }
                         }
                         .padding(.horizontal, 20)
