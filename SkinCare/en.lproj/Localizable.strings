@@ -59,7 +59,7 @@
 "this_week" = "This Week";
 "this_month" = "This Month";
 "see_all_analyses" = "See All Your Analyses";
-"go_pro_history" = "Go Pro to access your analysis history";
+"go_pro_history" = "Go Pro to see your older analyses";
 "go_pro" = "Go Pro";
 "compare_2" = "Compare (2)";
 "no_analysis_yet" = "No Analysis Yet";
@@ -115,9 +115,9 @@
 "please_enter_name" = "Please enter your name.";
 "continue" = "Continue";
 "how_old" = "How old are you?";
-"helps_personalize_routines" = "Helps us personalize your routines";
+"helps_personalize_routines" = "Sent with your photo to help estimate visible skin features";
 "whats_your_gender" = "What's your gender?";
-"helps_tailor_recommendations" = "Helps us tailor your recommendations";
+"helps_tailor_recommendations" = "Only shown on your profile; it is not used in the analysis";
 "please_select_gender" = "Please select your gender.";
 "whats_your_skin_type" = "What's your skin type?";
 "customize_analysis" = "We'll customize your analysis";
@@ -148,7 +148,7 @@
 /* Compare */
 "compare_analyses" = "Compare Analyses";
 "skin_metrics" = "Skin Metrics";
-"ai_insight" = "AI Insight";
+"ai_insight" = "Summary";
 "vs" = "vs";
 
 /* Camera Guide */
