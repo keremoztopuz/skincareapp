@@ -151,7 +151,7 @@ struct HomeView: View {
                                 // Routine is a Pro screen; a chip inviting free
                                 // users to "new suggestions" only led to a lock.
                                 if vm.pendingSuggestionCount > 0 && subscriptionManager.isPremium {
-                                    NavigationLink(destination: RoutineView(selectedTab: $selectedTab)) {
+                                    NavigationLink(destination: RoutineView()) {
                                         Text(String.localizedStringWithFormat(NSLocalizedString("new_suggestions_%lld", comment: ""), vm.pendingSuggestionCount))
                                             .font(.scaled(size: 12, weight: .semibold))
                                             .foregroundColor(.brandPrimary)
@@ -164,7 +164,7 @@ struct HomeView: View {
                                 }
                             }
 
-                            NavigationLink(destination: RoutineView(selectedTab: $selectedTab)) {
+                            NavigationLink(destination: RoutineView()) {
                                 HStack(alignment: .center, spacing: 16) {
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(routineTitle)
