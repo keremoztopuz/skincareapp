@@ -76,6 +76,9 @@ struct DetailView: View {
         .navigationBarBackButtonHidden(true)
         .interactiveSwipeBack()
         .onAppear {
+            // onAppear also fires when a pushed screen or sheet on top is
+            // dismissed; refetching then only flashed the loading state.
+            guard fullProduct == nil && fullArticle == nil else { return }
             loadFullDetail()
         }
     }
