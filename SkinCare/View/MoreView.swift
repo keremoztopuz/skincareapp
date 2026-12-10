@@ -70,6 +70,9 @@ struct MoreView: View {
                             )
                         }
 
+                        // The routine is Pro-only, so a free user's streak
+                        // could only ever read zero.
+                        if isPremium {
                         HStack(spacing: 14) {
                             ZStack {
                                 Circle()
@@ -98,6 +101,7 @@ struct MoreView: View {
                         .background(Color.white)
                         .cornerRadius(Radius.card)
                         .cardShadow()
+                        }
                     }
                     .padding(.horizontal, 20)
 
@@ -152,10 +156,9 @@ struct MoreView: View {
                                 .background(Color.white.opacity(0.3))
 
                             VStack(alignment: .leading, spacing: 10) {
-                                PremiumCardRow(text: AppStrings.unlimitedSkinAnalyses)
-                                PremiumCardRow(text: AppStrings.advancedAIInsights)
-                                PremiumCardRow(text: AppStrings.personalizedRecommendations)
-                                PremiumCardRow(text: AppStrings.fullHistoryProgressTracking)
+                                ForEach(ProFeature.allCases, id: \.self) { feature in
+                                    PremiumCardRow(text: feature.title)
+                                }
                             }
                         }
                         .padding(24)
@@ -187,10 +190,9 @@ struct MoreView: View {
                             }
 
                             VStack(alignment: .leading, spacing: 10) {
-                                PremiumCardRow(text: AppStrings.unlimitedSkinAnalyses)
-                                PremiumCardRow(text: AppStrings.advancedAIInsights)
-                                PremiumCardRow(text: AppStrings.personalizedRecommendations)
-                                PremiumCardRow(text: AppStrings.fullHistoryProgressTracking)
+                                ForEach(ProFeature.allCases, id: \.self) { feature in
+                                    PremiumCardRow(text: feature.title)
+                                }
                             }
 
                             Button(action: { showUpgrade = true }) {
