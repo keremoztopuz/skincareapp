@@ -396,3 +396,7 @@
 "delete_scan_message" = "The photo and scores of this scan are removed from this device. This cannot be undone.";
 "ai_consent_revoke_message" = "New scans will ask for permission again. Your saved history stays on this device.";
 "ai_consent_revoke_confirm" = "Withdraw";
+"metric_direction_hint" = "Hydration: higher is better · Oiliness and Irritation: lower is better";
+"products_title" = "Products";
+"chart_axis_date" = "Date";
+"chart_axis_score" = "Score";
