@@ -46,7 +46,9 @@ struct RecordCard: View {
                             .foregroundColor(isSelected ? Color.brandPrimary : Color.gray.opacity(0.4))
                             .animation(.spring(response: 0.2), value: isSelected)
                     } else {
-                        Text(AppStrings.localizedCondition(record.condition))
+                        // Derived from the stored severities rather than the saved label,
+                        // which only ever named acne or redness above a high cut-off.
+                        Text(AppStrings.localizedCondition(ConditionDetector.primaryCondition(from: record)))
                             .font(.scaled(size: 13, weight: .semibold))
                             .foregroundColor(.brandPrimary)
                             .padding(.horizontal, 12)
