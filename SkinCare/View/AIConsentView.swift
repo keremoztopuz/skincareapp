@@ -8,12 +8,28 @@ struct AIConsentView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    Image(systemName: "hand.raised.fill")
-                        .font(.largeTitle)
-                        .foregroundStyle(Color.brandPrimary)
-                    Text("ai_consent_title").font(.title2.bold())
+                    // Same nested-circle mark and type scale as the rest
+                    // of the app, so the consent step does not look like a
+                    // system sheet dropped into it.
+                    BrandCircleIcon(systemImage: "hand.raised.fill", size: 96)
+                        .frame(maxWidth: .infinity)
+                    Text("ai_consent_title")
+                        .font(.scaled(size: 24, weight: .bold))
+                        .foregroundColor(.brandText)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text("ai_consent_body")
-                    Text("ai_consent_storage").foregroundStyle(.secondary)
+                        .font(.scaled(size: 16))
+                        .foregroundColor(.brandText)
+                        .lineSpacing(4)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("ai_consent_storage")
+                        .font(.scaled(size: 14))
+                        .foregroundColor(.gray)
+                        .lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(16)
+                        .background(Color.white)
+                        .cornerRadius(Radius.card)
                     LegalFooter()
                     Button("ai_consent_accept") {
                         UserDefaults.standard.set(true, forKey: AIAnalysisConsent.key)
@@ -22,6 +38,8 @@ struct AIConsentView: View {
                     }
                     .buttonStyle(PrimaryButtonStyle())
                     Button("ai_consent_decline", role: .cancel) { dismiss() }
+                        .font(.scaled(size: 16, weight: .semibold))
+                        .foregroundColor(.brandPrimary)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .padding(24)
