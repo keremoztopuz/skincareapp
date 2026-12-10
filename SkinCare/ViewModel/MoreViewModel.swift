@@ -55,8 +55,8 @@ class MoreViewModel: ObservableObject {
     }
 
     /// Consecutive days (ending today, or yesterday if today has no ticks yet)
-    /// with at least one completed routine step. The completion store only
-    /// keeps 7 days of history, so the streak naturally caps at 7.
+    /// with at least one completed routine step. Capped by the completion
+    /// store's retention window (`keepDays`).
     private func computeRoutineStreak() -> Int {
         let store = RoutineCompletionStore.shared
         store.pruneOldEntries()
