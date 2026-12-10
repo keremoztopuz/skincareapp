@@ -349,3 +349,7 @@
 "delete_scan_message" = "Bu taramanın fotoğrafı ve skorları cihazdan silinir. Bu işlem geri alınamaz.";
 "ai_consent_revoke_message" = "Yeni taramalarda izin tekrar sorulur. Kayıtlı geçmişin bu cihazda kalır.";
 "ai_consent_revoke_confirm" = "Geri çek";
+"metric_direction_hint" = "Nem: yüksek olması iyi · Yağlılık ve Tahriş: düşük olması iyi";
+"products_title" = "Ürünler";
+"chart_axis_date" = "Tarih";
+"chart_axis_score" = "Skor";
