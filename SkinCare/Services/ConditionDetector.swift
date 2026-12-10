@@ -40,6 +40,28 @@ enum ConditionDetector {
         return conditions.sorted { $0.weight > $1.weight }
     }
 
+    /// The single worst measured condition, as a `condition_*` key suffix,
+    /// or "healthy" when none crossed its threshold. Uses the same cut-offs
+    /// as `activeConditions`, so the history badge agrees with the bars and
+    /// products on the result screen. The hydration and inflammation
+    /// fallbacks are left out: they are routing aids, not a named finding.
+    static func primaryCondition(acne: Double, redness: Double, pigmentation: Double,
+                                 wrinkles: Double, eyebags: Double) -> String {
+        let candidates: [(key: String, score: Double, threshold: Double)] = [
+            ("acne", acne, 35), ("redness", redness, 35), ("pigmentation", pigmentation, 35),
+            ("wrinkles", wrinkles, 30), ("eyebags", eyebags, 30)
+        ]
+        return candidates
+            .filter { $0.score > $0.threshold }
+            .max(by: { $0.score < $1.score })?.key ?? "healthy"
+    }
+
+    static func primaryCondition(from record: AnalysisRecord) -> String {
+        primaryCondition(acne: record.acneScore, redness: record.eczemaScore,
+                         pigmentation: record.pigmentationScore,
+                         wrinkles: record.wrinkleScore, eyebags: record.eyebagScore)
+    }
+
     /// What to offer when nothing crossed a threshold: the steps every routine
     /// has regardless of condition. Used to fill a section that would
     /// otherwise be empty on genuinely clear skin.
