@@ -116,13 +116,13 @@ struct RoutineView: View {
             let items = vm.currentItems
             ForEach(vm.currentSteps, id: \.order) { step in
                 let item = items.first(where: { $0.stepOrder == step.order })
-                stepCard(step: step, item: item)
+                stepCard(step: step, item: item, number: vm.displayNumber(for: step))
             }
         }
         .padding(.horizontal, 20)
     }
 
-    private func stepCard(step: RoutineViewModel.RoutineStep, item: RoutineItem?) -> some View {
+    private func stepCard(step: RoutineViewModel.RoutineStep, item: RoutineItem?, number: Int) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Image(systemName: step.icon)
@@ -134,7 +134,7 @@ struct RoutineView: View {
                     .foregroundColor(.brandPrimary)
                 Spacer()
                 if item != nil {
-                    Text(String(format: NSLocalizedString("step_number_%lld", comment: ""), Int(step.order) + 1))
+                    Text(String(format: NSLocalizedString("step_number_%lld", comment: ""), number))
                         .font(.scaled(size: 12, weight: .medium))
                         .foregroundColor(.gray)
                 }
