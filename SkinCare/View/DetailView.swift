@@ -158,6 +158,57 @@ struct ProductDetailContent: View {
                         .foregroundColor(.gray)
                 }
             }
+
+            // Decoded from the catalogue all along but never shown; the
+            // cautions matter given the patch-test advice in the disclaimer.
+            let usageRows: [(String, String)] = [
+                (NSLocalizedString("product_when", comment: ""), product.localizedUsageTime),
+                (NSLocalizedString("product_how_often", comment: ""), product.localizedFrequency),
+                (NSLocalizedString("product_skin_types", comment: ""), product.localizedSkinTypes)
+            ].compactMap { label, value in value.map { (label, $0) } }
+
+            if !usageRows.isEmpty {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(NSLocalizedString("product_how_to_use", comment: ""))
+                        .font(.scaled(size: 18, weight: .bold))
+                        .foregroundColor(.brandText)
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(usageRows, id: \.0) { label, value in
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(label)
+                                    .font(.scaled(size: 14, weight: .medium))
+                                    .foregroundColor(.gray)
+                                Spacer(minLength: 12)
+                                Text(value)
+                                    .font(.scaled(size: 14, weight: .semibold))
+                                    .foregroundColor(.brandText)
+                                    .multilineTextAlignment(.trailing)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                    .padding(16)
+                    .background(Color.white)
+                    .cornerRadius(Radius.card)
+                }
+            }
+
+            if let cautions = product.contraindications, !cautions.isEmpty {
+                VStack(alignment: .leading, spacing: 12) {
+                    Label(NSLocalizedString("product_cautions", comment: ""), systemImage: "exclamationmark.triangle.fill")
+                        .font(.scaled(size: 18, weight: .bold))
+                        .foregroundColor(.brandText)
+                    Text(cautions)
+                        .font(.scaled(size: 15))
+                        .foregroundColor(.brandText)
+                        .lineSpacing(4)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(16)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color.brandBlush.opacity(0.6))
+                        .cornerRadius(Radius.card)
+                }
+            }
         }
     }
 }
@@ -189,11 +240,9 @@ struct ArticleDetailContent: View {
                 .font(.scaled(size: 32, weight: .bold))
                 .foregroundColor(.brandText)
             
+            // No "Expert Advice" byline: the catalogue has no author field,
+            // so the label made a claim no article could back up.
             HStack(spacing: 20) {
-                HStack(spacing: 6) {
-                    Image(systemName: "person")
-                    Text(NSLocalizedString("expert_advice", comment: ""))
-                }
                 if let date = article.createdAt {
                     HStack(spacing: 6) {
                         Image(systemName: "calendar")
