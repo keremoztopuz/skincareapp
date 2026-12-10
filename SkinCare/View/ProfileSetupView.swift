@@ -62,16 +62,14 @@ struct ProfileSetupView: View {
                                 .background(Color.white)
                                 .cornerRadius(Radius.card)
                                 .padding(.top, 16)
-
-                            warningLabel(NSLocalizedString("please_enter_name", comment: ""), visible: vm.showNameWarning)
                         }
                         .padding(.horizontal, 28)
                     } else if vm.currentPage == 1 {
                         AgePageView(age: $vm.age)
                     } else if vm.currentPage == 2 {
-                        GenderPageView(gender: $vm.gender, showWarning: vm.showGenderWarning)
+                        GenderPageView(gender: $vm.gender)
                     } else if vm.currentPage == 3 {
-                        SkinTypePageView(skinType: $vm.skinType, showWarning: vm.showSkinTypeWarning)
+                        SkinTypePageView(skinType: $vm.skinType)
                     }
                 }
 
@@ -134,7 +132,6 @@ struct ProfileSetupView: View {
     // MARK: gender page
     struct GenderPageView: View {
         @Binding var gender: Gender?
-        var showWarning: Bool
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
                 Text(NSLocalizedString("whats_your_gender", comment: ""))
@@ -158,11 +155,10 @@ struct ProfileSetupView: View {
                                 .background(gender == option ? Color.brandPrimary : Color.white)
                                 .cornerRadius(Radius.card)
                         }
+                        .accessibilityAddTraits(gender == option ? .isSelected : [])
                     }
                 }
                 .padding(.top, 16)
-
-                warningLabel(NSLocalizedString("please_select_gender", comment: ""), visible: showWarning)
             }
             .padding(.horizontal, 28)
         }
@@ -170,7 +166,6 @@ struct ProfileSetupView: View {
     // MARK: skintype page
     struct SkinTypePageView: View {
         @Binding var skinType: SkinType?
-        var showWarning: Bool
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
                 Text(NSLocalizedString("whats_your_skin_type", comment: ""))
@@ -200,30 +195,14 @@ struct ProfileSetupView: View {
                             .background(skinType == option ? Color.brandPrimary : Color.white)
                             .cornerRadius(Radius.card)
                         }
+                        .accessibilityAddTraits(skinType == option ? .isSelected : [])
                     }
                 }
                 .padding(.top, 16)
-
-                warningLabel(NSLocalizedString("please_select_skin_type", comment: ""), visible: showWarning)
             }
             .padding(.horizontal, 28)
         }
     }
-}
-
-// MARK: - Shared warning label
-@ViewBuilder
-private func warningLabel(_ text: String, visible: Bool) -> some View {
-    ZStack {
-        if visible {
-            Text(text)
-                .font(.scaled(size: 14))
-                .foregroundColor(.brandPrimary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-    .frame(minHeight: 20)
-    .padding(.top, 8)
 }
 
 #Preview {
