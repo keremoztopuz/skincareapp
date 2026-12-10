@@ -354,7 +354,7 @@ struct ScoreTrendSection: View {
                         .foregroundStyle(Color.brandPrimary)
                         .symbolSize(36)
                         .accessibilityLabel(Text(point.date, style: .date))
-                        .accessibilityValue(Text("\(Int(point.score))/100"))
+                        .accessibilityValue(Text("\(ScoreFormat.whole(point.score))/100"))
                 }
                 .chartYScale(domain: 0...100)
                 .chartXScale(domain: dateRange)
