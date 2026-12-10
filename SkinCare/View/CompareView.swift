@@ -116,9 +116,9 @@ struct CompareView: View {
                         detailRow(label: AppStrings.wrinkles,     val1: older.wrinkleScore,      val2: newer.wrinkleScore,      higherIsBetter: false)
                         detailRow(label: AppStrings.eyeBags,      val1: older.eyebagScore,       val2: newer.eyebagScore,       higherIsBetter: false)
                         }
-                        detailRow(label: AppStrings.hydration,    val1: older.hydrationScore,    val2: newer.hydrationScore,    higherIsBetter: true)
-                        detailRow(label: AppStrings.inflammation, val1: older.inflammationScore, val2: newer.inflammationScore, higherIsBetter: false)
-                        detailRow(label: AppStrings.oiliness,     val1: older.oilinessScore,     val2: newer.oilinessScore,     higherIsBetter: false)
+                        detailRow(label: AppStrings.hydration,    val1: older.hydrationScore,    val2: newer.hydrationScore,    higherIsBetter: true, isPercent: true)
+                        detailRow(label: AppStrings.inflammation, val1: older.inflammationScore, val2: newer.inflammationScore, higherIsBetter: false, isPercent: true)
+                        detailRow(label: AppStrings.oiliness,     val1: older.oilinessScore,     val2: newer.oilinessScore,     higherIsBetter: false, isPercent: true)
                     }
                     .padding(.horizontal, 20)
 
@@ -166,7 +166,7 @@ struct CompareView: View {
         VStack(alignment: isLeft ? .leading : .trailing, spacing: 2) {
             Text(record.date ?? Date(), style: .date)
                 .font(.scaled(size: 13, weight: .semibold))
-                .foregroundColor(.brandPrimary)
+                .foregroundColor(isLeft ? .gray : .brandPrimary)
             Text(record.date ?? Date(), style: .time)
                 .font(.scaled(size: 12))
                 .foregroundColor(.gray)
@@ -209,15 +209,18 @@ struct CompareView: View {
         HStack {
             Text("\(Int(val1))\(unit)")
                 .font(.scaled(size: 26, weight: .bold))
-                .foregroundColor(.brandText)
-                .frame(width: 72, alignment: .leading)
+                .monospacedDigit()
+                .foregroundColor(.gray)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(minWidth: 72, alignment: .leading)
             Spacer()
             VStack(spacing: 2) {
                 Text(label)
                     .font(.scaled(size: 13, weight: .semibold))
                     .foregroundColor(.brandText)
                 HStack(spacing: 3) {
-                    Text(diff == 0 ? "0" : "\(diff > 0 ? "+" : "")\(Int(diff))\(unit)")
+                    Text(ScoreFormat.signedPoints(diff))
                         .font(.scaled(size: 12, weight: .bold))
                         .foregroundColor(diffColor)
                     if diff != 0 {
@@ -231,10 +234,15 @@ struct CompareView: View {
                     .foregroundColor(.gray.opacity(0.5))
             }
             Spacer()
+            // The newer scan is the one the user is asking about, so it
+            // carries the emphasis; the older one is the grey reference.
             Text("\(Int(val2))\(unit)")
                 .font(.scaled(size: 26, weight: .bold))
-                .foregroundColor(.gray)
-                .frame(width: 72, alignment: .trailing)
+                .monospacedDigit()
+                .foregroundColor(.brandText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(minWidth: 72, alignment: .trailing)
         }
         .padding(.vertical, 14)
         .padding(.horizontal, 18)
@@ -245,17 +253,23 @@ struct CompareView: View {
 
     // MARK: - Detail Row with dual progress bars
     @ViewBuilder
-    private func detailRow(label: String, val1: Double, val2: Double, higherIsBetter: Bool) -> some View {
+    /// Condition scores are points on a 0-100 severity scale, the same
+    /// numbers ResultView shows without a unit; only the derived metrics
+    /// are percentages.
+    private func detailRow(label: String, val1: Double, val2: Double, higherIsBetter: Bool, isPercent: Bool = false) -> some View {
         let diff = Self.scoreChange(older: val1, newer: val2)
         let improved = higherIsBetter ? diff > 0 : diff < 0
         let diffColor: Color = diff == 0 ? .gray : (improved ? .brandPositive : .brandNegative)
 
         VStack(spacing: 0) {
             HStack(alignment: .center) {
-                Text("\(Int(val1))%")
+                Text(isPercent ? ScoreFormat.percent(val1) : "\(Int(val1))")
                     .font(.scaled(size: 16, weight: .bold))
-                    .foregroundColor(.brandText)
-                    .frame(width: 48, alignment: .leading)
+                    .monospacedDigit()
+                    .foregroundColor(.gray)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(minWidth: 48, alignment: .leading)
                 Spacer()
                 VStack(spacing: 1) {
                     Text(label)
@@ -263,7 +277,7 @@ struct CompareView: View {
                         .foregroundColor(.brandText)
                     if diff != 0 {
                         HStack(spacing: 3) {
-                            Text("\(diff > 0 ? "+" : "")\(Int(diff))%")
+                            Text(isPercent ? ScoreFormat.signedPercent(diff) : ScoreFormat.signedPoints(diff))
                                 .font(.scaled(size: 11, weight: .bold))
                                 .foregroundColor(diffColor)
                             Image(systemName: diff > 0 ? "arrow.up" : "arrow.down")
@@ -273,10 +287,13 @@ struct CompareView: View {
                     }
                 }
                 Spacer()
-                Text("\(Int(val2))%")
+                Text(isPercent ? ScoreFormat.percent(val2) : "\(Int(val2))")
                     .font(.scaled(size: 16, weight: .bold))
-                    .foregroundColor(.gray)
-                    .frame(width: 48, alignment: .trailing)
+                    .monospacedDigit()
+                    .foregroundColor(.brandText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(minWidth: 48, alignment: .trailing)
             }
             .padding(.horizontal, 16)
             .padding(.top, 14)
@@ -284,16 +301,16 @@ struct CompareView: View {
             HStack(spacing: 6) {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        RoundedRectangle(cornerRadius: Radius.small).fill(Color.brandPrimary.opacity(0.12)).frame(height: 5)
-                        RoundedRectangle(cornerRadius: Radius.small).fill(Color.brandPrimary).frame(width: geo.size.width * min(max(val1, 0) / 100, 1.0), height: 5)
+                        RoundedRectangle(cornerRadius: Radius.small).fill(Color.gray.opacity(0.15)).frame(height: 5)
+                        RoundedRectangle(cornerRadius: Radius.small).fill(Color.gray).frame(width: geo.size.width * min(max(val1, 0) / 100, 1.0), height: 5)
                     }
                 }
                 .frame(height: 5)
 
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        RoundedRectangle(cornerRadius: Radius.small).fill(Color.gray.opacity(0.15)).frame(height: 5)
-                        RoundedRectangle(cornerRadius: Radius.small).fill(Color.gray).frame(width: geo.size.width * min(max(val2, 0) / 100, 1.0), height: 5)
+                        RoundedRectangle(cornerRadius: Radius.small).fill(Color.brandPrimary.opacity(0.12)).frame(height: 5)
+                        RoundedRectangle(cornerRadius: Radius.small).fill(Color.brandPrimary).frame(width: geo.size.width * min(max(val2, 0) / 100, 1.0), height: 5)
                     }
                 }
                 .frame(height: 5)
