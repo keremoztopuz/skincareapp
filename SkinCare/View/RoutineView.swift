@@ -23,6 +23,7 @@ struct RoutineView: View {
         }
         .navigationBarHidden(true)
         .interactiveSwipeBack()
+        .statusBarBackground()
         .alert("local_change_failed", isPresented: $vm.saveFailed) {
             Button(AppStrings.ok, role: .cancel) {}
         }
