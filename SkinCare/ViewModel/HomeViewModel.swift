@@ -48,7 +48,7 @@ class HomeViewModel: ObservableObject {
 
     /// Single source for the morning/evening switch, shared with the view.
     var routineTimeKey: String {
-        Calendar.current.component(.hour, from: Date()) < 18 ? "morning" : "evening"
+        RoutineViewModel.timeKey()
     }
 
     init(loadCloudData: Bool = true) {
