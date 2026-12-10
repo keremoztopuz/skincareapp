@@ -491,7 +491,7 @@ struct ResultView: View {
         }
         .fullScreenCover(isPresented: $showRoutine) {
             NavigationStack {
-                RoutineView(selectedTab: .constant(0))
+                RoutineView()
                     .edgeSwipeToDismiss { showRoutine = false }
             }
         }
