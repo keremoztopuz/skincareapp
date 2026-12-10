@@ -48,7 +48,7 @@
 "this_week" = "Bu Hafta";
 "this_month" = "Bu Ay";
 "see_all_analyses" = "Tüm Analizlerinizi Görün";
-"go_pro_history" = "Analiz geçmişinize erişmek için Pro'ya geçin";
+"go_pro_history" = "Eski analizlerinizi görmek için Pro'ya geçin";
 "go_pro" = "Pro'ya Geç";
 "compare_2" = "Karşılaştır (2)";
 "no_analysis_yet" = "Henüz Analiz Yok";
@@ -94,9 +94,9 @@
 "please_enter_name" = "Lütfen adınızı girin.";
 "continue" = "Devam";
 "how_old" = "Kaç yaşındasınız?";
-"helps_personalize_routines" = "Rutinlerinizi kişiselleştirmemize yardımcı olur";
+"helps_personalize_routines" = "Görünür cilt özelliklerini tahmin etmek için fotoğrafınızla birlikte gönderilir";
 "whats_your_gender" = "Cinsiyetiniz nedir?";
-"helps_tailor_recommendations" = "Önerilerinizi kişiselleştirmemize yardımcı olur";
+"helps_tailor_recommendations" = "Yalnızca profilinizde görünür; analizde kullanılmaz";
 "please_select_gender" = "Lütfen cinsiyetinizi seçin.";
 "whats_your_skin_type" = "Cilt tipiniz nedir?";
 "customize_analysis" = "Analizinizi özelleştireceğiz";
@@ -121,7 +121,7 @@
 "min_read" = "%lld dk okuma";
 "compare_analyses" = "Analizleri Karşılaştır";
 "skin_metrics" = "Cilt Metrikleri";
-"ai_insight" = "Yapay Zeka Değerlendirmesi";
+"ai_insight" = "Özet";
 "vs" = "vs";
 "camera_guidelines" = "Kamera Rehberi";
 "follow_essentials" = "Doğru cilt analizi için bu temel adımları izleyin";
