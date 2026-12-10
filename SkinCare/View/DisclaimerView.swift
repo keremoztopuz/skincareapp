@@ -8,6 +8,8 @@ import Lottie
 struct DisclaimerView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var isPulsing = false
+    /// The breathing loop never ends, so Reduce Motion keeps it still.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var iconScale: CGFloat = 0
     @State private var contentScale: CGFloat = 0
 
@@ -28,7 +30,7 @@ struct DisclaimerView: View {
                     Circle()
                         .fill(Color.brandBlush)
                         .frame(width: 160, height: 160)
-                        .scaleEffect(isPulsing ? 1.12 : 1.0)
+                        .scaleEffect(isPulsing && !reduceMotion ? 1.12 : 1.0)
                         .animation(
                             .easeInOut(duration: 1.4).repeatForever(autoreverses: true),
                             value: isPulsing
