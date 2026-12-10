@@ -662,7 +662,7 @@ struct ConditionRow: View {
                     .monospacedDigit()
                     .opacity(0)
                     .accessibilityHidden(true)
-                Text("\(Int(reading.score))")
+                Text("\(ScoreFormat.whole(reading.score))")
                     .font(.scaled(size: 16, weight: .bold))
                     .foregroundColor(.brandText)
                     .monospacedDigit()
@@ -683,7 +683,7 @@ struct ConditionRow: View {
         .animation(.spring(response: 0.2), value: isSelected)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
-            Text("\(reading.title): \(Int(reading.score))/100, \(Severity(score: reading.score).localizedTitle)")
+            Text("\(reading.title): \(ScoreFormat.whole(reading.score))/100, \(Severity(score: reading.score).localizedTitle)")
         )
     }
 }
