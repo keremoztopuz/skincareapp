@@ -343,3 +343,9 @@
 "credits_open_source" = "Açık kaynak";
 "local_change_failed" = "Bu değişiklik kaydedilemedi. Lütfen tekrar deneyin.";
 "camera_unavailable" = "Ön kameraya erişilemiyor. Yeniden denemek için Kamera sekmesine dönün. Fotoğraf çekmek için gerçek bir iPhone gereklidir.";
+
+/* UI audit additions */
+"delete_scan_title" = "Bu analiz silinsin mi?";
+"delete_scan_message" = "Bu taramanın fotoğrafı ve skorları cihazdan silinir. Bu işlem geri alınamaz.";
+"ai_consent_revoke_message" = "Yeni taramalarda izin tekrar sorulur. Kayıtlı geçmişin bu cihazda kalır.";
+"ai_consent_revoke_confirm" = "Geri çek";
