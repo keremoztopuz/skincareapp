@@ -119,28 +119,10 @@ struct ProductDetailContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             // Image
-            ZStack {
-                RoundedRectangle(cornerRadius: Radius.card)
-                    .fill(Color.brandPrimary.opacity(0.05))
-                    .frame(height: 350)
-
-                if let urlString = product.imageUrl, let url = URL(string: urlString) {
-                    AsyncImage(url: url) { image in
-                        image.resizable()
-                            .aspectRatio(contentMode: .fill)
-                            .clipped()
-                    } placeholder: {
-                        SkeletonBox()
-                    }
-                    .frame(height: 350)
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.card))
-                } else {
-                    Image(systemName: "bottle.condiment.fill")
-                        .font(.scaled(size: 80))
-                        .foregroundColor(Color.brandPrimary.opacity(0.2))
-                }
-            }
-            .cardShadow()
+            RemoteImage(product.imageUrl)
+                .frame(maxWidth: .infinity)
+                .frame(height: 350)
+                .cardShadow()
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(product.brand ?? AppStrings.unknownBrand)
@@ -188,21 +170,9 @@ struct ArticleDetailContent: View {
         VStack(alignment: .leading, spacing: 20) {
             // Image & Badge
             ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: Radius.card)
-                    .fill(Color.brandPrimary.opacity(0.1))
+                RemoteImage(article.imageUrl, symbol: "newspaper.fill")
+                    .frame(maxWidth: .infinity)
                     .frame(height: 250)
-
-                if let urlString = article.imageUrl, let url = URL(string: urlString) {
-                    AsyncImage(url: url) { image in
-                        image.resizable()
-                            .aspectRatio(contentMode: .fill)
-                            .clipped()
-                    } placeholder: {
-                        SkeletonBox()
-                    }
-                    .frame(height: 250)
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.card))
-                }
 
                 Text(article.localizedType)
                     .font(.scaled(size: 12, weight: .bold))
