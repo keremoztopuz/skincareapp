@@ -20,14 +20,14 @@ struct StoredZones: Codable, Equatable {
         let w: Double
         let h: Double
 
-        /// The whole frame — the crop of a scan where face detection found
-        /// nothing to crop.
+        /// The whole frame. Older builds uploaded it when face detection
+        /// found nothing; current scans stop with a "no face" message.
         static let fullFrame = Rect(x: 0, y: 0, w: 1, h: 1)
     }
 
-    /// The uploaded face crop, normalized to the full stored frame. When face
-    /// detection found nothing the full frame itself was uploaded, and this
-    /// is (0, 0, 1, 1).
+    /// The uploaded face crop, normalized to the full stored frame. Records
+    /// from older builds that uploaded the whole frame when no face was
+    /// found store (0, 0, 1, 1) here.
     let crop: Rect
 
     /// Per condition key ("acne", "redness", …), regions normalized to the
