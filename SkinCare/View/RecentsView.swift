@@ -88,6 +88,15 @@ struct RecentsView: View {
                             }
                             .padding(.horizontal, 20)
 
+                        if !vm.records.isEmpty {
+                            // The card bars point different ways; say which.
+                            Text(NSLocalizedString("metric_direction_hint", comment: ""))
+                                .font(.scaled(size: 12))
+                                .foregroundColor(.gray)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.horizontal, 20)
+                        }
+
                         if vm.records.isEmpty {
                             EmptyStateView(onScanTap: { selectedTab = 2 })
                         } else {
