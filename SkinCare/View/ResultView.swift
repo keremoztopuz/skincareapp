@@ -39,6 +39,19 @@ struct ResultView: View {
     @StateObject private var subscriptionManager = SubscriptionManager.shared
     private var isPremium: Bool { subscriptionManager.isPremium }
 
+    /// Advice for the readings this tier can see. Free users do not see the
+    /// pigmentation, wrinkle or eye-bag scores, so advice about them would
+    /// reveal a locked result.
+    private var visibleAdvice: [ResultsViewModel.AdviceLine] {
+        guard !isPremium else { return vm.advice }
+        let locked: Set<String> = ["pigmentation", "wrinkles", "eyebags"]
+        let shown = vm.advice.filter { !locked.contains($0.key) }
+        if shown.isEmpty, !vm.advice.isEmpty {
+            return [ResultsViewModel.AdviceLine(key: "general", text: String(localized: "recommendation_keep_hydrated"))]
+        }
+        return shown
+    }
+
     /// Acne and redness are free, the other three are Pro — the split is by
     /// condition, not by position, so the rows can be sorted freely.
     private var freeReadings: [ConditionReading] {
@@ -317,6 +330,39 @@ struct ResultView: View {
                         .cardShadow()
                     }
                     .padding(.horizontal, 20)
+
+                    // MARK: - Advice
+                    // The view model always wrote these lines; nothing showed
+                    // them, so a scan ended with scores and products but no
+                    // word on what to do.
+                    if !visibleAdvice.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text(NSLocalizedString("advice_title", comment: ""))
+                                .font(.scaled(size: 18, weight: .bold))
+                                .foregroundColor(.brandText)
+                            VStack(alignment: .leading, spacing: 12) {
+                                ForEach(visibleAdvice) { line in
+                                    HStack(alignment: .top, spacing: 10) {
+                                        Image(systemName: "checkmark.circle.fill")
+                                            .font(.scaled(size: 15))
+                                            .foregroundColor(.brandPrimary)
+                                            .accessibilityHidden(true)
+                                        Text(line.text)
+                                            .font(.scaled(size: 14))
+                                            .foregroundColor(.brandText)
+                                            .lineSpacing(3)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                }
+                            }
+                            .padding(16)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color.white)
+                            .cornerRadius(Radius.card)
+                            .cardShadow()
+                        }
+                        .padding(.horizontal, 20)
+                    }
 
                     // MARK: - Recommended Products
                     // Always drawn. Hiding the list behind a "see
