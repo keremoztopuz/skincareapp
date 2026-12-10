@@ -67,3 +67,29 @@ struct UIAuditTests {
         #expect(RoutineCompletionStore.shared.keepDays > 7)
     }
 }
+
+/// English counts read "1 day", not "1 days"; Turkish keeps its single form.
+struct PluralTests {
+    private func format(_ key: String, _ count: Int, language: String) -> String {
+        let path = Bundle(for: BundleToken.self).path(forResource: language, ofType: "lproj")
+            ?? Bundle.main.path(forResource: language, ofType: "lproj")!
+        let bundle = Bundle(path: path)!
+        let format = bundle.localizedString(forKey: key, value: nil, table: nil)
+        return String(format: format, locale: Locale(identifier: language), count)
+    }
+
+    @Test func englishUsesSingularForOne() {
+        #expect(format("routine_streak_days_%lld", 1, language: "en") == "1 day")
+        #expect(format("routine_streak_days_%lld", 30, language: "en") == "30 days")
+        #expect(format("scans_left", 1, language: "en") == "1 scan left.")
+        #expect(format("new_suggestions_%lld", 1, language: "en") == "1 new suggestion")
+        #expect(format("products_count_%lld", 2, language: "en") == "2 products")
+    }
+
+    @Test func turkishKeepsOneForm() {
+        #expect(format("routine_streak_days_%lld", 1, language: "tr") == "1 gün")
+        #expect(format("scans_left", 3, language: "tr") == "3 tarama kaldı.")
+    }
+}
+
+private final class BundleToken {}
