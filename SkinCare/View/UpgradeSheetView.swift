@@ -323,6 +323,8 @@ struct UpgradeSheetView: View {
             .cardShadow()
         }
         .buttonStyle(PlainButtonStyle())
+        // The radio dot is only visual; VoiceOver needs the state too.
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     // MARK: - Feature Row
