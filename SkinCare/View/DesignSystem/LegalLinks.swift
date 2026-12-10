@@ -5,8 +5,7 @@
 
 import SwiftUI
 
-/// Public URLs for the app's legal documents.
-/// Replace the placeholders with the published pages before App Store submission.
+/// Public URLs for the app's published legal documents.
 enum LegalURLs {
     static let terms = URL(string: "https://keremoztopuz.github.io/skincare-legal/terms")!
     static let privacy = URL(string: "https://keremoztopuz.github.io/skincare-legal/privacy")!
