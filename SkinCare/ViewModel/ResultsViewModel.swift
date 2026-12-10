@@ -61,7 +61,11 @@ class ResultsViewModel: ObservableObject {
             let suggestions = RoutineEngine.shared.generateRoutine(
                 from: record, skinType: skinType, productsByCondition: productsByCondition
             )
-            if !suggestions.isEmpty {
+            // A clean scan has nothing to suggest, and saving the empty
+            // list clears the previous scan's pending suggestions so they
+            // stop appearing as "new". When conditions were found but the
+            // catalogue failed, the old suggestions are kept instead.
+            if !suggestions.isEmpty || conditions.isEmpty {
                 LocalPersistenceManager.shared.saveSuggestions(suggestions)
             }
         }
