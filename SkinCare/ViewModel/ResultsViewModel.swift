@@ -14,6 +14,15 @@ class ResultsViewModel: ObservableObject {
     private var productsByCondition: [String: [Product]] = [:]
     @Published var record: AnalysisRecord?
     @Published var recommendation: [String] = []
+    /// The same advice with the condition each line answers, so the view
+    /// can hold back lines for readings the free tier does not show.
+    @Published var advice: [AdviceLine] = []
+
+    struct AdviceLine: Identifiable, Equatable {
+        let key: String
+        let text: String
+        var id: String { key }
+    }
     @Published var recommendProduct: [Product] = []
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
@@ -44,6 +53,7 @@ class ResultsViewModel: ObservableObject {
     func generateRecommendations() async {
         guard let record = self.record else {
             recommendation = [String(localized: "recommendation_keep_hydrated")]
+            advice = [AdviceLine(key: "general", text: recommendation[0])]
             // No record, no products: leave isLoading false so the view can
             // show its empty state instead of a spinner that never resolves.
             return
@@ -52,7 +62,8 @@ class ResultsViewModel: ObservableObject {
         isLoading = true
 
         let conditions = ConditionDetector.activeConditions(from: record)
-        recommendation = adviceLines(for: conditions, record: record)
+        advice = adviceLines(for: conditions, record: record)
+        recommendation = advice.map(\.text)
 
         await fetchRecommendedProducts()
 
@@ -180,17 +191,19 @@ class ResultsViewModel: ObservableObject {
     private func adviceLines(
         for conditions: [(key: String, weight: Double)],
         record: AnalysisRecord
-    ) -> [String] {
-        var lines: [String] = []
+    ) -> [AdviceLine] {
+        var lines: [AdviceLine] = []
 
         // Ordered by weight already, so the worst condition is advised first.
-        for condition in conditions {
+        // Low hydration can route to the redness key too; a key is advised
+        // only once.
+        for condition in conditions where !lines.contains(where: { $0.key == condition.key }) {
             switch condition.key {
-            case "acne": lines.append(String(localized: "condition_recommendation_acne"))
-            case "redness": lines.append(String(localized: "condition_recommendation_redness"))
-            case "pigmentation": lines.append(String(localized: "condition_recommendation_pigmentation"))
-            case "wrinkles": lines.append(String(localized: "condition_recommendation_wrinkles"))
-            case "eyebags": lines.append(String(localized: "condition_recommendation_eyebags"))
+            case "acne": lines.append(AdviceLine(key: "acne", text: String(localized: "condition_recommendation_acne")))
+            case "redness": lines.append(AdviceLine(key: "redness", text: String(localized: "condition_recommendation_redness")))
+            case "pigmentation": lines.append(AdviceLine(key: "pigmentation", text: String(localized: "condition_recommendation_pigmentation")))
+            case "wrinkles": lines.append(AdviceLine(key: "wrinkles", text: String(localized: "condition_recommendation_wrinkles")))
+            case "eyebags": lines.append(AdviceLine(key: "eyebags", text: String(localized: "condition_recommendation_eyebags")))
             default: break
             }
         }
@@ -198,9 +211,11 @@ class ResultsViewModel: ObservableObject {
         // Hydration is the one inverted score, and it has its own line even
         // when it already routed to the redness key above.
         if record.hydrationScore < 45.0 {
-            lines.append(String(localized: "condition_recommendation_hydration"))
+            lines.append(AdviceLine(key: "hydration", text: String(localized: "condition_recommendation_hydration")))
         }
 
-        return lines.isEmpty ? [String(localized: "recommendation_keep_hydrated")] : lines
+        return lines.isEmpty
+            ? [AdviceLine(key: "general", text: String(localized: "recommendation_keep_hydrated"))]
+            : lines
     }
 }
