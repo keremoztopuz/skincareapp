@@ -11,7 +11,9 @@ class RoutineViewModel: ObservableObject {
     @Published var pendingSuggestions: [RoutineSuggestion] = []
     @Published var isLoading: Bool = false
     @Published var showAddProduct: Bool = false
-    @Published var selectedRoutineTime: String = "morning" {
+    /// Opens on the routine Home is showing, so tapping the evening card in
+    /// the evening lands on the evening tab.
+    @Published var selectedRoutineTime: String = RoutineViewModel.timeKey() {
         didSet { refreshCompletions() }
     }
     @Published var addingStepOrder: Int16 = 0
@@ -20,6 +22,12 @@ class RoutineViewModel: ObservableObject {
 
     private let manager = LocalPersistenceManager.shared
     private let completionStore = RoutineCompletionStore.shared
+
+    /// The routine for the time of day: morning before 18:00, evening after.
+    /// Home's routine card and this screen both read it, so they agree.
+    static func timeKey(for date: Date = Date(), calendar: Calendar = .current) -> String {
+        calendar.component(.hour, from: date) < 18 ? "morning" : "evening"
+    }
 
     // MARK: - Initialization
     init() {
