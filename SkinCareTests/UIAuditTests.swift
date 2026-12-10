@@ -113,3 +113,35 @@ struct ScoreFormatTests {
         #expect(ScoreFormat.signedPoints(0) == "0")
     }
 }
+
+/// Article sources are split out of the body so they can be shown as links.
+struct ArticleBodyTests {
+    @Test func splitsEnglishSources() {
+        let body = ArticleBody("""
+        First paragraph.
+
+        Second paragraph.
+
+        Sources:
+        - Al-Niaimi F, Chiang NYZ (2017), Topical Vitamin C and the Skin. J Clin Aesthet Dermatol: https://pmc.ncbi.nlm.nih.gov/articles/PMC5605218/
+        - Stanford Medicine, A sunscreen 'gamechanger'?: https://med.stanford.edu/news
+        """)
+        #expect(body.text == "First paragraph.\n\nSecond paragraph.")
+        #expect(body.sources.count == 2)
+        #expect(body.sources[0].label == "Al-Niaimi F, Chiang NYZ (2017), Topical Vitamin C and the Skin. J Clin Aesthet Dermatol")
+        #expect(body.sources[0].url?.absoluteString == "https://pmc.ncbi.nlm.nih.gov/articles/PMC5605218/")
+        #expect(body.sources[1].label == "Stanford Medicine, A sunscreen 'gamechanger'?")
+    }
+
+    @Test func splitsTurkishSources() {
+        let body = ArticleBody("Metin.\n\nKaynaklar:\n- Amerikan Dermatoloji Akademisi (AAD), Başlık: https://www.aad.org/x")
+        #expect(body.text == "Metin.")
+        #expect(body.sources.first?.label == "Amerikan Dermatoloji Akademisi (AAD), Başlık")
+    }
+
+    @Test func articleWithoutSourcesIsUnchanged() {
+        let body = ArticleBody("Just text.\n")
+        #expect(body.text == "Just text.")
+        #expect(body.sources.isEmpty)
+    }
+}
