@@ -93,3 +93,23 @@ struct PluralTests {
 }
 
 private final class BundleToken {}
+
+/// Scores read the same on every screen and in the user's language.
+struct ScoreFormatTests {
+    @Test func turkishPercentSignLeads() {
+        #expect(ScoreFormat.percent(63, locale: Locale(identifier: "tr_TR")) == "%63")
+        #expect(ScoreFormat.percent(63, locale: Locale(identifier: "en_US")) == "63%")
+    }
+
+    @Test func scoresRoundTheWayTheRingDoes() {
+        #expect(ScoreFormat.whole(20.6) == 21)
+        #expect(ScoreFormat.whole(56.4) == 56)
+    }
+
+    /// The change matches the two numbers on screen, not the raw difference.
+    @Test func changeMatchesTheShownScores() {
+        #expect(ScoreFormat.wholeChange(from: 20.4, to: 56.5) == 37)
+        #expect(ScoreFormat.signedPoints(-53) == "−53")
+        #expect(ScoreFormat.signedPoints(0) == "0")
+    }
+}
