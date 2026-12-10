@@ -5,7 +5,6 @@ struct RoutineView: View {
     @StateObject private var vm = RoutineViewModel()
     @State private var showUpgrade = false
     @State private var selectedProduct: Product? = nil
-    @Binding var selectedTab: Int
 
     // Observed so the locked screen unlocks the moment the user buys Pro in
     // the upgrade sheet this very screen presents.
@@ -479,5 +478,5 @@ struct ProductPickerSheet: View {
 }
 
 #Preview {
-    RoutineView(selectedTab: .constant(0))
+    RoutineView()
 }
