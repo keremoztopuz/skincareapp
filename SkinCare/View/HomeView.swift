@@ -7,6 +7,7 @@ internal import CoreData
 struct HomeView: View {
     @Environment(\.managedObjectContext) private var context
     @StateObject private var vm = HomeViewModel()
+    @StateObject private var subscriptionManager = SubscriptionManager.shared
     @Binding var selectedTab: Int
     
     var routineTitle: String {
@@ -122,6 +123,15 @@ struct HomeView: View {
                                 MetricCard(value: vm.hasStatistics ? ScoreFormat.percent(vm.avgOiliness) : "—", label: AppStrings.oiliness, progress: vm.hasStatistics ? Double(vm.avgOiliness) : nil)
                                 MetricCard(value: vm.hasStatistics ? ScoreFormat.percent(vm.avgInflammation) : "—", label: AppStrings.inflammation, progress: vm.hasStatistics ? Double(vm.avgInflammation) : nil)
                             }
+
+                            // The four bars look alike but point different
+                            // ways: say which direction is good.
+                            if vm.hasStatistics {
+                                Text(NSLocalizedString("metric_direction_hint", comment: ""))
+                                    .font(.scaled(size: 12))
+                                    .foregroundColor(.gray)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
                         .padding(.horizontal, 20)
 
@@ -138,7 +148,9 @@ struct HomeView: View {
 
                                 Spacer()
 
-                                if vm.pendingSuggestionCount > 0 {
+                                // Routine is a Pro screen; a chip inviting free
+                                // users to "new suggestions" only led to a lock.
+                                if vm.pendingSuggestionCount > 0 && subscriptionManager.isPremium {
                                     NavigationLink(destination: RoutineView(selectedTab: $selectedTab)) {
                                         Text(String.localizedStringWithFormat(NSLocalizedString("new_suggestions_%lld", comment: ""), vm.pendingSuggestionCount))
                                             .font(.scaled(size: 12, weight: .semibold))
@@ -200,8 +212,11 @@ struct HomeView: View {
                         .padding(.horizontal, 20)
                         
                         // products horizontal list
+                        // Hidden when loading finished with nothing to show,
+                        // rather than a title over an empty row.
+                        if vm.isLoading || !vm.products.isEmpty {
                         VStack(alignment: .leading, spacing: 16) {
-                            Text(NSLocalizedString("recommended_products", comment: ""))
+                            Text(NSLocalizedString(vm.productsArePersonalized ? "recommended_products" : "products_title", comment: ""))
                                 .font(.scaled(size: 18, weight: .bold))
                                 .foregroundColor(.brandText)
                                 .padding(.horizontal, 20)
@@ -229,8 +244,10 @@ struct HomeView: View {
                                 }
                             }
                         }
+                        }
 
                         // articles horizontal list
+                        if vm.isLoading || !vm.articles.isEmpty {
                         VStack(alignment: .leading, spacing: 16) {
                             Text(NSLocalizedString("latest_articles", comment: ""))
                                 .font(.scaled(size: 18, weight: .bold))
@@ -260,6 +277,7 @@ struct HomeView: View {
                                 }
                             }
                         }
+                        }
                         
                         // bottom spacing
                         Color.clear.frame(height: 20)
@@ -271,6 +289,7 @@ struct HomeView: View {
             vm.fetchNames()
             vm.fetchStatistics()
             vm.fetchRoutineSummary()
+            Task { await vm.refreshRecommendations() }
         }
         // An app left open across the 18:00 boundary would otherwise keep
         // showing the morning routine with stale completion state.
@@ -280,6 +299,7 @@ struct HomeView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSManagedObjectContextDidSave, object: context)) { _ in
             vm.fetchStatistics()
+            Task { await vm.refreshRecommendations() }
         }
     }
 
@@ -325,12 +345,12 @@ struct ScoreTrendSection: View {
             } else {
                 Chart(points) { point in
                     if points.count > 1 {
-                        LineMark(x: .value("Date", point.date), y: .value("Score", point.score))
+                        LineMark(x: .value(NSLocalizedString("chart_axis_date", comment: ""), point.date), y: .value(NSLocalizedString("chart_axis_score", comment: ""), point.score))
                             .foregroundStyle(Color.brandPrimary)
                             .interpolationMethod(.linear)
                             .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
                     }
-                    PointMark(x: .value("Date", point.date), y: .value("Score", point.score))
+                    PointMark(x: .value(NSLocalizedString("chart_axis_date", comment: ""), point.date), y: .value(NSLocalizedString("chart_axis_score", comment: ""), point.score))
                         .foregroundStyle(Color.brandPrimary)
                         .symbolSize(36)
                         .accessibilityLabel(Text(point.date, style: .date))
