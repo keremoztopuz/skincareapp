@@ -125,24 +125,8 @@ struct SearchProductCard: View {
 
     var body: some View {
         HStack(spacing: 16) {
-            ZStack {
-                RoundedRectangle(cornerRadius: Radius.small)
-                    .fill(Color.brandPrimary.opacity(0.05))
-                    .frame(width: 60, height: 60)
-
-                if let urlString = product.imageUrl, let url = URL(string: urlString) {
-                    AsyncImage(url: url) { image in
-                        image.resizable().scaledToFill()
-                    } placeholder: {
-                        SkeletonBox(cornerRadius: Radius.small)
-                    }
-                    .frame(width: 60, height: 60)
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.small))
-                } else {
-                    Image(systemName: "bottle.condiment.fill")
-                        .foregroundColor(Color.brandPrimary.opacity(0.2))
-                }
-            }
+            RemoteImage(product.imageUrl, cornerRadius: Radius.small)
+                .frame(width: 60, height: 60)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(product.name)
