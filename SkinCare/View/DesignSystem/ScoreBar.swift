@@ -18,7 +18,7 @@ struct ScoreBar: View {
                     .font(.scaled(size: 14))
                     .foregroundColor(.gray)
                 Spacer()
-                Text("\(Int(value))%")
+                Text(ScoreFormat.percent(value))
                     .font(.scaled(size: 14, weight: .medium))
                     .foregroundColor(.brandText)
             }
@@ -35,6 +35,6 @@ struct ScoreBar: View {
             .frame(height: 6)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("\(label): \(Int(value))%"))
+        .accessibilityLabel(Text("\(label): \(ScoreFormat.percent(value))"))
     }
 }
