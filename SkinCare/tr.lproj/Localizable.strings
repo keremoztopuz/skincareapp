@@ -119,6 +119,8 @@
 "active_ingredients" = "Aktif İçerikler";
 "expert_advice" = "Uzman Tavsiyesi";
 "min_read" = "%lld dk okuma";
+"article_sources" = "Kaynaklar";
+"article_source_opens_browser" = "Tarayıcıda açılır";
 "compare_analyses" = "Analizleri Karşılaştır";
 "skin_metrics" = "Cilt Metrikleri";
 "ai_insight" = "Özet";
