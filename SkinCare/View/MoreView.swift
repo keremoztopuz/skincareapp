@@ -82,7 +82,7 @@ struct MoreView: View {
                             }
 
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(String(format: NSLocalizedString("routine_streak_days_%lld", comment: ""), vm.routineStreak))
+                                Text(String.localizedStringWithFormat(NSLocalizedString("routine_streak_days_%lld", comment: ""), vm.routineStreak))
                                     .font(.scaled(size: 18, weight: .bold))
                                     .foregroundColor(.brandText)
                                 Text(NSLocalizedString("routine_streak", comment: ""))
