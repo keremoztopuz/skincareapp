@@ -15,6 +15,8 @@ struct OnBoardingPageView: View {
     let index: Int
     let currentPage: Int
     @State private var isPulsing = false
+    /// The breathing loop never ends, so Reduce Motion keeps it still.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var iconScale: CGFloat = 0
     @State private var titleScale: CGFloat = 0
     @State private var descScale: CGFloat = 0
@@ -32,7 +34,7 @@ struct OnBoardingPageView: View {
                     Circle()
                         .fill(Color.brandBlush)
                         .frame(width: outerSize, height: outerSize)
-                        .scaleEffect(isPulsing ? 1.12 : 1.0)
+                        .scaleEffect(isPulsing && !reduceMotion ? 1.12 : 1.0)
                         .animation(
                             .easeInOut(duration: 1.4).repeatForever(autoreverses: true),
                             value: isPulsing
