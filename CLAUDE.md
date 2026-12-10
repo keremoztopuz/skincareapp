@@ -16,16 +16,18 @@
 - **Pattern:** MVVM
 
 ## App Flow
-Splash (4.5s) → OnBoarding (4 pages) → Profile Setup → Loading (1.5s) → Subscription → Loading (1.5s) → Main App
+OnBoarding (4 pages) → Profile Setup → Subscription → Main App
+
+There is no splash or loading step: the launch screen hands straight to the first unmet step.
 
 ## AppState (ContentViewModel)
 ```
-.splash → .onboarding → .profileSetup → .loading → .subscription → .loading → .mainApp
+.onboarding → .profileSetup → .subscription → .mainApp
 ```
 - `currentState` is computed, not assigned: it resolves the first unmet step in the order above, so the flags are the only state.
-- `showSplash = true` → false after 4.5s; `showLoading` gates each 1.5s pause.
 - Flags: `hasCompletedOnBoarding`, `hasCompletedProfile`, `hasCompletedSubscription`, plus `isPremium` on `SubscriptionManager`.
 - All flags are persisted via `UserDefaults` (didSet).
+- "Delete All Data" in More also sets `hasCompletedProfile = false`, so profile setup runs again instead of the app scoring against a missing profile.
 - User sees OnBoarding, Profile, and Subscription steps once.
 - The medical disclaimer is **not** a flow step: `DisclaimerView` is a reference page presented from More > Important Notice, so a first scan is never gated behind a consent checkbox.
 
@@ -48,7 +50,7 @@ Splash (4.5s) → OnBoarding (4 pages) → Profile Setup → Loading (1.5s) → 
 - **Profile Fetch Rule:** In case of multiple profile records, the most recent record is always fetched by sorting descending by `createdAt` (`fetchLimit = 1`).
 
 ## Tab Bar Screens (5 tabs)
-- **Home:** Time-based greeting (Good Morning/Afternoon/Evening/Night), 2x2 statistics cards, routine summary, Recommendations.
+- **Home:** Time-based greeting (Good Morning/Afternoon/Evening), 2x2 statistics cards, routine summary, Recommendations.
 - **Search:** Search bar + Dermatological Products catalog.
 - **Camera:** Scan Your Face — camera preview + capture button.
 - **Recents:** Recent Analyses list, score + trend, progress bars.
