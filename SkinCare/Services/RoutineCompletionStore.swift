@@ -16,8 +16,10 @@ final class RoutineCompletionStore {
     private let defaults = UserDefaults.standard
     private let keyPrefix = "routineCompletions"
     /// Retention window; the streak on the profile derives its cap from
-    /// this so the two can never disagree.
-    let keepDays = 7
+    /// this so the two can never disagree. A day is two small string
+    /// arrays, so a year of history stays a few hundred kilobytes at most,
+    /// and a long streak is no longer cut off at a week.
+    let keepDays = 400
 
     private static let dayFormatter: DateFormatter = {
         let formatter = DateFormatter()
