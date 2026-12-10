@@ -166,30 +166,8 @@ struct RoutineView: View {
             }
             .accessibilityLabel(Text(step.label))
 
-            if let url = item.productImageUrl, let imageUrl = URL(string: url) {
-                AsyncImage(url: imageUrl) { image in
-                    image.resizable().aspectRatio(contentMode: .fill)
-                } placeholder: {
-                    RoundedRectangle(cornerRadius: Radius.small)
-                        .fill(Color.brandBlush)
-                        .overlay(
-                            Image(systemName: step.icon)
-                                .foregroundColor(Color.brandPrimary.opacity(0.5))
-                                .accessibilityHidden(true)
-                        )
-                }
+            RemoteImage(item.productImageUrl, symbol: step.icon, cornerRadius: Radius.small)
                 .frame(width: 56, height: 56)
-                .clipShape(RoundedRectangle(cornerRadius: Radius.small))
-            } else {
-                RoundedRectangle(cornerRadius: Radius.small)
-                    .fill(Color.brandBlush)
-                    .frame(width: 56, height: 56)
-                    .overlay(
-                        Image(systemName: step.icon)
-                            .foregroundColor(Color.brandPrimary.opacity(0.5))
-                            .accessibilityHidden(true)
-                    )
-            }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(item.productName ?? AppStrings.unknownProduct)
@@ -326,15 +304,8 @@ struct RoutineView: View {
 
     private func suggestionCard(_ suggestion: RoutineSuggestion) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            if let url = suggestion.productImageUrl, let imageUrl = URL(string: url) {
-                AsyncImage(url: imageUrl) { image in
-                    image.resizable().aspectRatio(contentMode: .fill)
-                } placeholder: {
-                    RoundedRectangle(cornerRadius: Radius.small).fill(Color.brandBlush)
-                }
+            RemoteImage(suggestion.productImageUrl, cornerRadius: Radius.small)
                 .frame(width: 80, height: 80)
-                .clipShape(RoundedRectangle(cornerRadius: Radius.small))
-            }
             Text(suggestion.productName ?? "")
                 .font(.scaled(size: 12, weight: .semibold))
                 .foregroundColor(.brandText)
@@ -476,15 +447,8 @@ struct ProductPickerSheet: View {
 
     private func pickerProductCard(_ product: Product) -> some View {
         HStack(spacing: 14) {
-            if let url = product.imageUrl, let imageUrl = URL(string: url) {
-                AsyncImage(url: imageUrl) { image in
-                    image.resizable().aspectRatio(contentMode: .fill)
-                } placeholder: {
-                    SkeletonBox(cornerRadius: Radius.small)
-                }
+            RemoteImage(product.imageUrl, cornerRadius: Radius.small)
                 .frame(width: 50, height: 50)
-                .clipShape(RoundedRectangle(cornerRadius: Radius.small))
-            }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(product.name)
