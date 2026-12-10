@@ -163,9 +163,35 @@ struct ResultView: View {
         }
     }
 
+    /// Pinned above the scroll view, on the page background, so the photo and
+    /// cards never slide underneath the button or the status bar.
+    private var backButtonBar: some View {
+        HStack {
+            Button(action: closeResult) {
+                Image(systemName: "arrow.left")
+                    .font(.scaled(size: 16, weight: .bold))
+                    .foregroundColor(.white)
+                    .frame(width: 44, height: 44)
+                    .background(Color.brandPrimary)
+                    .clipShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .contentShape(Circle())
+            .accessibilityLabel(Text(NSLocalizedString("back", comment: "")))
+            Spacer()
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
+        .padding(.bottom, 8)
+        .background(Color.brandBackground)
+    }
+
     var body: some View {
         ZStack(alignment: .topLeading) {
             Color.brandBackground.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+            backButtonBar
 
             ScrollViewReader { scrollProxy in
             ScrollView(.vertical, showsIndicators: false) {
@@ -363,7 +389,7 @@ struct ResultView: View {
                                 Text(routineCreated ? AppStrings.routineCreated : AppStrings.createRoutine)
                             }
                         }
-                        .buttonStyle(PrimaryButtonStyle())
+                        .buttonStyle(PrimaryButtonStyle(isEnabled: !routineCreated))
                         .disabled(routineCreated)
                         .padding(.horizontal, 20)
                         .padding(.top, 10)
@@ -383,24 +409,10 @@ struct ResultView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.bottom, 24)
                 }
-                .padding(.top, 70)
+                .padding(.top, 8)
             }
             }
-
-            Button(action: closeResult) {
-                Image(systemName: "arrow.left")
-                    .font(.scaled(size: 16, weight: .bold))
-                    .foregroundColor(.white)
-                    .frame(width: 44, height: 44)
-                    .background(Color.brandPrimary)
-                    .clipShape(Circle())
             }
-            .buttonStyle(.plain)
-            .contentShape(Circle())
-            .accessibilityLabel(Text(NSLocalizedString("back", comment: "")))
-            .padding(.leading, 20)
-            .padding(.top, 10)
-            .zIndex(10)
         }
         .navigationBarBackButtonHidden(true)
         // No-op when this screen is a cover; restores the edge pop when
