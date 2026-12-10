@@ -264,11 +264,47 @@ struct ArticleDetailContent: View {
                     .cornerRadius(Radius.small)
             }
 
-            Text(article.localizedContent ?? "")
+            let body = ArticleBody(article.localizedContent ?? "")
+
+            Text(body.text)
                 .font(.scaled(size: 16))
                 .foregroundColor(Color.brandText.opacity(0.8))
                 .lineSpacing(6)
+
+            if !body.sources.isEmpty {
+                sourcesSection(body.sources)
+            }
         }
+    }
+
+    /// Sources as tappable titles instead of raw URLs.
+    private func sourcesSection(_ sources: [ArticleSource]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("article_sources")
+                .font(.scaled(size: 18, weight: .bold))
+                .foregroundColor(.brandText)
+
+            ForEach(sources, id: \.self) { source in
+                if let url = source.url {
+                    Link(destination: url) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Image(systemName: "arrow.up.right.square")
+                            Text(source.label)
+                                .underline()
+                                .multilineTextAlignment(.leading)
+                        }
+                        .font(.scaled(size: 14, weight: .medium))
+                        .foregroundColor(.brandPrimary)
+                    }
+                    .accessibilityHint(Text("article_source_opens_browser"))
+                } else {
+                    Text(source.label)
+                        .font(.scaled(size: 14))
+                        .foregroundColor(.gray)
+                }
+            }
+        }
+        .padding(.top, 8)
     }
 }
 
