@@ -353,3 +353,17 @@
 "products_title" = "Ürünler";
 "chart_axis_date" = "Tarih";
 "chart_axis_score" = "Skor";
+"advice_title" = "Neler yapabilirsiniz";
+"product_how_to_use" = "Kullanım";
+"product_when" = "Ne zaman";
+"product_how_often" = "Sıklık";
+"product_skin_types" = "Uygun cilt tipleri";
+"product_cautions" = "Dikkat edilmesi gerekenler";
+"usage_time_morning" = "Sabah";
+"usage_time_night" = "Akşam";
+"usage_time_morning_night" = "Sabah ve akşam";
+"frequency_daily" = "Her gün";
+"frequency_once_week" = "Haftada bir";
+"frequency_1_2_week" = "Haftada 1–2 kez";
+"frequency_3_4_week" = "Haftada 3–4 kez";
+"frequency_as_needed" = "Gerektiğinde";
