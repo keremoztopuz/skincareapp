@@ -256,7 +256,7 @@ struct RoutineView: View {
                     .font(.scaled(size: 16, weight: .bold))
                     .foregroundColor(.brandText)
                 Spacer()
-                Text(String(format: NSLocalizedString("products_count_%lld", comment: ""), vm.pendingSuggestions.count))
+                Text(String.localizedStringWithFormat(NSLocalizedString("products_count_%lld", comment: ""), vm.pendingSuggestions.count))
                     .font(.scaled(size: 13, weight: .medium))
                     .foregroundColor(.gray)
             }
