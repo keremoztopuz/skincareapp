@@ -26,6 +26,9 @@ struct UpgradeSheetView: View {
     @State private var isPurchasing = false
     @State private var showSuccess = false
     @State private var purchaseError: String?
+    /// Not every message is a failure: a pending Ask to Buy and "nothing to
+    /// restore" are outcomes, and read wrong under "Purchase error".
+    @State private var purchaseAlertTitle: String = AppStrings.purchaseError
     @State private var weeklyPackage: Package?
     @State private var lifetimePackage: Package?
     @State private var isLoadingPrices = false
@@ -86,13 +89,10 @@ struct UpgradeSheetView: View {
 
                 // MARK: Feature list
                 VStack(spacing: 0) {
-                    featureRow(icon: "infinity", text: NSLocalizedString("upgrade_feature_unlimited_scans", comment: ""), isFree: false)
-                    Divider().padding(.horizontal, 20)
-                    featureRow(icon: "waveform.path.ecg", text: NSLocalizedString("upgrade_feature_full_analysis", comment: ""), isFree: false)
-                    Divider().padding(.horizontal, 20)
-                    featureRow(icon: "clock.arrow.circlepath", text: NSLocalizedString("upgrade_feature_full_history", comment: ""), isFree: false)
-                    Divider().padding(.horizontal, 20)
-                    featureRow(icon: "bag.fill", text: NSLocalizedString("upgrade_feature_unlimited_recommendations", comment: ""), isFree: false)
+                    ForEach(Array(ProFeature.allCases.enumerated()), id: \.element) { index, feature in
+                        if index > 0 { Divider().padding(.horizontal, 20) }
+                        featureRow(icon: feature.icon, text: feature.title)
+                    }
                 }
                 .background(Color.white)
                 .cornerRadius(Radius.card)
@@ -187,7 +187,7 @@ struct UpgradeSheetView: View {
         }
         .presentationDetents(isSheet ? [.large] : [])
         .onAppear { loadPrices() }
-        .alert(AppStrings.purchaseError, isPresented: Binding(
+        .alert(purchaseAlertTitle, isPresented: Binding(
             get: { purchaseError != nil },
             set: { if !$0 { purchaseError = nil } }
         )) {
@@ -328,15 +328,17 @@ struct UpgradeSheetView: View {
     }
 
     // MARK: - Feature Row
-    private func featureRow(icon: String, text: String, isFree: Bool) -> some View {
+    private func featureRow(icon: String, text: String) -> some View {
         HStack(spacing: 14) {
             Image(systemName: icon)
                 .font(.scaled(size: 16))
-                .foregroundColor(isFree ? Color.gray.opacity(0.5) : .brandPrimary)
+                .foregroundColor(.brandPrimary)
                 .frame(width: 22)
+                .accessibilityHidden(true)
             Text(text)
-                .font(.scaled(size: 14, weight: isFree ? .regular : .medium))
-                .foregroundColor(isFree ? .gray : .brandText)
+                .font(.scaled(size: 14, weight: .medium))
+                .foregroundColor(.brandText)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer()
         }
         .padding(.horizontal, 20)
@@ -405,6 +407,7 @@ struct UpgradeSheetView: View {
                 isPurchasing = false
                 if userCancelled { return }
                 if let error = error {
+                    purchaseAlertTitle = AppStrings.purchaseError
                     purchaseError = String(format: NSLocalizedString("purchase_error_failed_%@", comment: ""), error.localizedDescription)
                     return
                 }
@@ -420,6 +423,7 @@ struct UpgradeSheetView: View {
                         finish(isPremium: true)
                     }
                 } else if transaction != nil {
+                    purchaseAlertTitle = NSLocalizedString("purchase_pending_title", comment: "")
                     purchaseError = NSLocalizedString("purchase_pending_message", comment: "")
                 }
             }
@@ -433,6 +437,7 @@ struct UpgradeSheetView: View {
             DispatchQueue.main.async {
                 isPurchasing = false
                 if let error = error {
+                    purchaseAlertTitle = AppStrings.purchaseError
                     purchaseError = String(format: NSLocalizedString("purchase_error_restore_failed_%@", comment: ""), error.localizedDescription)
                     return
                 }
@@ -443,6 +448,7 @@ struct UpgradeSheetView: View {
                         finish(isPremium: true)
                     }
                 } else {
+                    purchaseAlertTitle = NSLocalizedString("restore_purchases", comment: "")
                     purchaseError = NSLocalizedString("restore_no_subscription", comment: "")
                 }
             }
