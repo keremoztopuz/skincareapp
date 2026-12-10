@@ -13,6 +13,8 @@ struct MoreView: View {
     @State private var showDisclaimer = false
     @State private var isRestoring = false
     @State private var restoreMessage: String?
+    @State private var showRevokeConsent = false
+    @EnvironmentObject private var appVM: ContentViewModel
 
     private var isPremium: Bool { subscriptionManager.isPremium }
 
@@ -217,9 +219,14 @@ struct MoreView: View {
 
                         VStack(spacing: 12) {
                             if aiConsent {
-                                Button("ai_consent_revoke") { aiConsent = false }
-                                    .frame(maxWidth: .infinity, minHeight: 44)
-                                    .foregroundStyle(Color.brandPrimary)
+                                Button { showRevokeConsent = true } label: {
+                                    SettingsRow(
+                                        icon: "hand.raised",
+                                        title: NSLocalizedString("ai_consent_revoke", comment: ""),
+                                        showsChevron: false
+                                    )
+                                }
+                                .buttonStyle(.plain)
                             }
                             Button { restorePurchases() } label: {
                                 SettingsRow(
@@ -310,9 +317,20 @@ struct MoreView: View {
                 UserDefaults.standard.removeObject(forKey: "hasSeenCameraGuide")
                 aiConsent = false
                 vm.loadProfile()
+                // With the profile gone the app must not keep running on a
+                // silent "normal" skin type: send the user back through setup.
+                appVM.hasCompletedProfile = false
             }
         } message: {
             Text(NSLocalizedString("delete_all_data_message", comment: ""))
+        }
+        .alert(NSLocalizedString("ai_consent_revoke", comment: ""), isPresented: $showRevokeConsent) {
+            Button(AppStrings.cancel, role: .cancel) {}
+            Button(NSLocalizedString("ai_consent_revoke_confirm", comment: ""), role: .destructive) {
+                aiConsent = false
+            }
+        } message: {
+            Text(NSLocalizedString("ai_consent_revoke_message", comment: ""))
         }
         .alert("delete_data_failed", isPresented: $deleteFailed) {
             Button(AppStrings.ok, role: .cancel) {}
@@ -523,6 +541,8 @@ struct ProfileEditSheet: View {
                     }
                     .foregroundColor(.brandPrimary)
                     .fontWeight(.bold)
+                    // A blank name would show as "-" on the profile.
+                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
         }
@@ -643,4 +663,5 @@ struct StatCard: View {
 
 #Preview {
     MoreView()
+        .environmentObject(ContentViewModel())
 }
