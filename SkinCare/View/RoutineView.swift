@@ -165,6 +165,8 @@ struct RoutineView: View {
                     .foregroundColor(done ? .brandPrimary : .gray.opacity(0.4))
             }
             .accessibilityLabel(Text(step.label))
+            .accessibilityValue(Text(item.productName ?? ""))
+            .accessibilityAddTraits(done ? .isSelected : [])
 
             RemoteImage(item.productImageUrl, symbol: step.icon, cornerRadius: Radius.small)
                 .frame(width: 56, height: 56)
