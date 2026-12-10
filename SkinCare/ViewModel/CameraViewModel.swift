@@ -348,6 +348,8 @@ class CameraViewModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelegate
         // the user's five monthly scans.
         guard didProduceModelScores else {
             self.isAnalyzing = false
+            // Drop the still so the live preview returns for the next try.
+            self.capturedImage = nil
             if self.errorMessage == nil {
                 self.errorMessage = NSLocalizedString("analysis_error_model", comment: "")
             }
@@ -399,6 +401,7 @@ class CameraViewModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelegate
         // treat it like any other failed analysis and spare the scan quota.
         guard let record else {
             self.isAnalyzing = false
+            self.capturedImage = nil
             self.errorMessage = NSLocalizedString("analysis_error_model", comment: "")
             return
         }
