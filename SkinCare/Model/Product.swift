@@ -42,4 +42,28 @@ struct Product: Identifiable, Codable {
               let tr = descriptionTr, !tr.isEmpty else { return description }
         return tr
     }
+
+    /// `usage_time` holds one of a few fixed catalogue values; unknown ones
+    /// are shown as stored rather than hidden.
+    var localizedUsageTime: String? {
+        guard let usageTime, !usageTime.isEmpty else { return nil }
+        let keys = ["morning": "usage_time_morning", "night": "usage_time_night",
+                    "morning & night": "usage_time_morning_night"]
+        return keys[usageTime.lowercased()].map { NSLocalizedString($0, comment: "") } ?? usageTime
+    }
+
+    var localizedFrequency: String? {
+        guard let frequency, !frequency.isEmpty else { return nil }
+        let keys = ["daily": "frequency_daily", "once a week": "frequency_once_week",
+                    "1-2 times a week": "frequency_1_2_week", "3-4 times a week": "frequency_3_4_week",
+                    "as needed": "frequency_as_needed"]
+        return keys[frequency.lowercased()].map { NSLocalizedString($0, comment: "") } ?? frequency
+    }
+
+    var localizedSkinTypes: String? {
+        guard let skinTypes, !skinTypes.isEmpty else { return nil }
+        return skinTypes
+            .map { SkinType(rawValue: $0)?.localizedTitle ?? $0 }
+            .formatted(.list(type: .and))
+    }
 }
