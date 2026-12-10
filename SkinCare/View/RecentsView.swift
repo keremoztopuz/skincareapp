@@ -346,9 +346,9 @@ struct SwipeToDeleteContainer<Content: View>: View {
 
             content
                 .offset(x: offset)
-                // Simultaneous, and horizontal-only below, so a vertical
-                // scroll that starts on a card still scrolls the list.
-                .simultaneousGesture(
+                // High priority so a horizontal drag beats the card's tap;
+                // the horizontal-only checks below leave vertical drags alone.
+                .highPriorityGesture(
                     DragGesture(minimumDistance: 20)
                         .onChanged { value in
                             guard !disabled else { return }
