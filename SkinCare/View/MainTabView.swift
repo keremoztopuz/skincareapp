@@ -18,11 +18,13 @@ struct MainTabView: View {
     var body: some View {
         TabView(selection: $selectedTab){
             HomeView(selectedTab: $selectedTab)
+                .statusBarBackground()
                 .tabItem {
                     Label(NSLocalizedString("tab_home", comment: ""), systemImage: "house")
                 }
                 .tag(0)
             SearchView()
+                .statusBarBackground()
                 .tabItem {
                     Label(NSLocalizedString("tab_search", comment: ""), systemImage: "magnifyingglass")
                 }
@@ -33,11 +35,13 @@ struct MainTabView: View {
                 }
                 .tag(2)
             RecentsView(selectedTab: $selectedTab)
+                .statusBarBackground()
                 .tabItem {
                     Label(NSLocalizedString("tab_recents", comment: ""), systemImage: "book")
                 }
                 .tag(3)
             MoreView()
+                .statusBarBackground()
                 .tabItem {
                     Label(NSLocalizedString("tab_profile", comment: ""), systemImage: "person")
                 }
