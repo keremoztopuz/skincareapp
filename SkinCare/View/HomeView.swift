@@ -140,7 +140,7 @@ struct HomeView: View {
 
                                 if vm.pendingSuggestionCount > 0 {
                                     NavigationLink(destination: RoutineView(selectedTab: $selectedTab)) {
-                                        Text(String(format: NSLocalizedString("new_suggestions_%lld", comment: ""), vm.pendingSuggestionCount))
+                                        Text(String.localizedStringWithFormat(NSLocalizedString("new_suggestions_%lld", comment: ""), vm.pendingSuggestionCount))
                                             .font(.scaled(size: 12, weight: .semibold))
                                             .foregroundColor(.brandPrimary)
                                             .padding(.horizontal, 10)
