@@ -75,6 +75,7 @@ struct DetailView: View {
         }
         .navigationBarBackButtonHidden(true)
         .interactiveSwipeBack()
+        .statusBarBackground()
         .onAppear {
             // onAppear also fires when a pushed screen or sheet on top is
             // dismissed; refetching then only flashed the loading state.
