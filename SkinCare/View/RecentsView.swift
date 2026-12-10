@@ -10,6 +10,9 @@ struct RecentsView: View {
     @State private var compareRecords: [AnalysisRecord] = []
     @State private var showCompare = false
     @State private var showUpgrade = false
+    /// A scan waiting for the delete confirmation. Deleting removes the photo
+    /// and scores for good, so a stray swipe must not be enough.
+    @State private var pendingDelete: AnalysisRecord? = nil
 
     var body: some View {
         NavigationStack {
@@ -48,6 +51,10 @@ struct RecentsView: View {
                                     .background(Color.brandBlush)
                                     .cornerRadius(Radius.card)
                                 }
+                                // Comparing needs two scans; with fewer the
+                                // mode could never be completed.
+                                .disabled(!isCompareMode && vm.records.count < 2)
+                                .opacity(!isCompareMode && vm.records.count < 2 ? 0.4 : 1)
                             }
                             .padding(.horizontal, 20)
                             .padding(.top, 20)
@@ -94,9 +101,7 @@ struct RecentsView: View {
                                 // active filter and the free-tier truncation.
                                 let delta = vm.delta(for: record)
                                 SwipeToDeleteContainer(onDelete: {
-                                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                        vm.deleteRecord(record)
-                                    }
+                                    pendingDelete = record
                                 }, disabled: isCompareMode) {
                                     Button {
                                         if isCompareMode {
@@ -195,6 +200,25 @@ struct RecentsView: View {
             .sheet(isPresented: $showUpgrade) { UpgradeSheetView() }
             .alert("delete_data_failed", isPresented: $vm.deleteFailed) {
                 Button(AppStrings.ok, role: .cancel) {}
+            }
+            .confirmationDialog(
+                NSLocalizedString("delete_scan_title", comment: ""),
+                isPresented: Binding(
+                    get: { pendingDelete != nil },
+                    set: { if !$0 { pendingDelete = nil } }
+                ),
+                titleVisibility: .visible,
+                presenting: pendingDelete
+            ) { record in
+                Button(NSLocalizedString("delete", comment: ""), role: .destructive) {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                        vm.deleteRecord(record)
+                    }
+                    pendingDelete = nil
+                }
+                Button(AppStrings.cancel, role: .cancel) { pendingDelete = nil }
+            } message: { _ in
+                Text(NSLocalizedString("delete_scan_message", comment: ""))
             }
             // item-based so the pushed screen always carries the tapped
             // record; the isPresented+if-let form can push a blank page.
@@ -313,10 +337,13 @@ struct SwipeToDeleteContainer<Content: View>: View {
 
             content
                 .offset(x: offset)
-                .highPriorityGesture(
+                // Simultaneous, and horizontal-only below, so a vertical
+                // scroll that starts on a card still scrolls the list.
+                .simultaneousGesture(
                     DragGesture(minimumDistance: 20)
                         .onChanged { value in
                             guard !disabled else { return }
+                            guard abs(value.translation.width) > abs(value.translation.height) else { return }
                             let translation = value.translation.width
                             if translation < 0 {
                                 offset = max(translation, -deleteWidth - 20)
@@ -326,8 +353,9 @@ struct SwipeToDeleteContainer<Content: View>: View {
                         }
                         .onEnded { value in
                             guard !disabled else { return }
+                            let isHorizontal = abs(value.translation.width) > abs(value.translation.height)
                             withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                if value.translation.width < -40 {
+                                if isHorizontal && value.translation.width < -40 {
                                     offset = -deleteWidth
                                     showDeleteButton = true
                                 } else {
@@ -339,6 +367,16 @@ struct SwipeToDeleteContainer<Content: View>: View {
                 )
         }
         .clipped()
+        // Turning on compare mode while a row is swiped open would leave it
+        // stuck open, since the drag is ignored once disabled.
+        .onChange(of: disabled) { _, isDisabled in
+            if isDisabled {
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                    offset = 0
+                    showDeleteButton = false
+                }
+            }
+        }
         // The reveal gesture is a drag, which VoiceOver and Switch Control
         // cannot perform; expose delete as a custom action instead.
         .accessibilityAction(named: Text(NSLocalizedString("delete", comment: ""))) {
