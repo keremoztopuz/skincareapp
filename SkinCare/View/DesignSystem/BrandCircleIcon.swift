@@ -14,6 +14,7 @@ struct BrandCircleIcon: View {
     var animated: Bool = false
 
     @State private var isPulsing = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
@@ -44,7 +45,9 @@ struct BrandCircleIcon: View {
             }
         }
         .onAppear {
-            if animated { isPulsing = true }
+            // The endless breathing loop is decoration; Reduce Motion
+            // keeps the circle still.
+            if animated && !reduceMotion { isPulsing = true }
         }
         .accessibilityHidden(true)
     }
