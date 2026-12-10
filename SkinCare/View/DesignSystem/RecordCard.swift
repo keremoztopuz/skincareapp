@@ -59,7 +59,7 @@ struct RecordCard: View {
                 }
 
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("\(Int(record.overallScore))")
+                    Text("\(ScoreFormat.whole(record.overallScore))")
                         .font(.scaled(size: 36, weight: .bold))
                         .foregroundColor(.brandText)
                     Text("/100")
