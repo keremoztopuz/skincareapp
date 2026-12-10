@@ -143,7 +143,6 @@
 "description" = "Description";
 "active_ingredients" = "Active Ingredients";
 "expert_advice" = "Expert Advice";
-"min_read" = "%lld min read";
 "article_sources" = "Sources";
 "article_source_opens_browser" = "Opens in your browser";
 
