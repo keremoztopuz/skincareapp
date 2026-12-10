@@ -107,6 +107,12 @@ class RoutineViewModel: ObservableObject {
         let productTypes: [String]
     }
 
+    /// 1-based position of `step` in the visible list. Step orders are
+    /// slot ids with gaps (morning skips 2), so they cannot be shown as-is.
+    func displayNumber(for step: RoutineStep) -> Int {
+        (currentSteps.firstIndex(where: { $0.order == step.order }) ?? 0) + 1
+    }
+
     var currentSteps: [RoutineStep] {
         if selectedRoutineTime == "morning" {
             return [
