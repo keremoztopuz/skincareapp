@@ -254,16 +254,6 @@ struct ArticleDetailContent: View {
             .font(.scaled(size: 14, weight: .medium))
             .foregroundColor(.gray)
             
-            if let readTime = article.readTime {
-                Text(String(format: NSLocalizedString("min_read", comment: ""), readTime))
-                    .font(.scaled(size: 12, weight: .bold))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(Color.brandPrimary.opacity(0.1))
-                    .foregroundColor(.brandPrimary)
-                    .cornerRadius(Radius.small)
-            }
-
             let body = ArticleBody(article.localizedContent ?? "")
 
             Text(body.text)
