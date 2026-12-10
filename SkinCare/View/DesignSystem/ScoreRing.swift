@@ -114,6 +114,6 @@ struct ScoreRing: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(Int(score)) /100, \(OverallBand(score: score).localizedTitle)"))
+        .accessibilityLabel(Text("\(ScoreFormat.whole(score)) /100, \(OverallBand(score: score).localizedTitle)"))
     }
 }
