@@ -429,3 +429,10 @@
 "search_articles" = "Search articles";
 "all_types" = "All";
 "no_articles_found" = "No articles found";
+"routine_reminders" = "Daily reminders";
+"reminders_denied_title" = "Notifications are off";
+"reminders_denied_message" = "Turn on notifications for Skinner in Settings to get routine reminders.";
+"reminder_morning_title" = "Morning routine";
+"reminder_morning_body" = "Time for your morning skincare routine.";
+"reminder_evening_title" = "Evening routine";
+"reminder_evening_body" = "Time for your evening skincare routine.";
