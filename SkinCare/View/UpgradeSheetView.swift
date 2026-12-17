@@ -51,56 +51,20 @@ struct UpgradeSheetView: View {
             // bottom, so "continue free" is never below the fold. Only the
             // pitch above them can scroll, and only when it cannot fit
             // (iPhone SE with large text).
-            GeometryReader { proxy in
-            let isCompact = proxy.size.height < 700
             VStack(spacing: 0) {
-                ScrollView {
-                    VStack(spacing: 0) {
-                        // MARK: Drag handle
-                        // Sheets only: as a flow step there is nothing to drag away.
-                        if isSheet {
-                            RoundedRectangle(cornerRadius: Radius.small)
-                                .fill(Color.gray.opacity(0.3))
-                                .frame(width: 40, height: 4)
-                                .padding(.top, 12)
-                                .padding(.bottom, 14)
-                        } else {
-                            Color.clear.frame(height: 8)
-                        }
-
-                        // MARK: Icon
-                        BrandCircleIcon(systemImage: "crown.fill", size: isCompact ? 48 : 80)
-                            .padding(.bottom, isCompact ? 8 : 12)
-
-                        // MARK: Title
-                        VStack(spacing: 6) {
-                            Text(title)
-                                .font(.scaled(size: isCompact ? 22 : 26, weight: .bold))
-                                .foregroundColor(.brandText)
-                                .multilineTextAlignment(.center)
-                            Text(subtitle)
-                                .font(.scaled(size: 15))
-                                .foregroundColor(.gray)
-                                .multilineTextAlignment(.center)
-                        }
-                        .padding(.horizontal, 24)
-                        .padding(.bottom, isCompact ? 8 : 18)
-
-                        // MARK: Feature list
-                        VStack(spacing: 0) {
-                            ForEach(Array(ProFeature.allCases.enumerated()), id: \.element) { index, feature in
-                                if index > 0 { Divider().padding(.horizontal, 20) }
-                                featureRow(icon: feature.icon, text: feature.title, isCompact: isCompact)
-                            }
-                        }
-                        .background(Color.white)
-                        .cornerRadius(Radius.card)
-                        .cardShadow()
-                        .padding(.horizontal, 20)
-                        .padding(.bottom, 8)
+                // The largest size that fits wins, and its spacers share out
+                // whatever height is left, so a tall phone never shows one
+                // hole above the plans. Scrolling is the last resort (SE with
+                // large text), and only for the pitch: the actions stay put.
+                ViewThatFits(in: .vertical) {
+                    pitch(isCompact: false, isRoomy: true, flexible: true)
+                    pitch(isCompact: false, isRoomy: false, flexible: true)
+                    pitch(isCompact: true, isRoomy: false, flexible: true)
+                    ScrollView {
+                        pitch(isCompact: true, isRoomy: false, flexible: false)
                     }
+                    .scrollBounceBehavior(.basedOnSize)
                 }
-                .scrollBounceBehavior(.basedOnSize)
 
                 // MARK: Plan picker
                 VStack(spacing: 8) {
@@ -133,10 +97,10 @@ struct UpgradeSheetView: View {
                     .padding(.bottom, 8)
 
                 // MARK: Buy button
-                if isLoadingPrices {
-                    ProgressView()
-                        .padding(.bottom, 8)
-                } else if priceLoadFailed || selectedPackage == nil {
+                // The loading spinner lives inside the button: a row of its
+                // own would change the height and make the pitch jump a size
+                // when the prices arrive.
+                if !isLoadingPrices && (priceLoadFailed || selectedPackage == nil) {
                     Button(AppStrings.tryAgain, action: loadPrices)
                         .padding(.bottom, 8)
                 }
@@ -144,7 +108,7 @@ struct UpgradeSheetView: View {
                     purchase(plan: selectedPlan)
                 } label: {
                     HStack(spacing: 10) {
-                        if isPurchasing {
+                        if isPurchasing || isLoadingPrices {
                             ProgressView()
                                 .progressViewStyle(CircularProgressViewStyle(tint: .white))
                                 .scaleEffect(0.85)
@@ -189,7 +153,6 @@ struct UpgradeSheetView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 6)
             }
-            }
         }
         .presentationDetents(isSheet ? [.large] : [])
         .onAppear { loadPrices() }
@@ -205,6 +168,61 @@ struct UpgradeSheetView: View {
             if showSuccess {
                 successOverlay
             }
+        }
+    }
+
+    // MARK: - Pitch
+
+    /// Crown, title and feature list. With `flexible`, spacers between the
+    /// sections take the spare height so a tall phone reads as one full page.
+    @ViewBuilder
+    private func pitch(isCompact: Bool, isRoomy: Bool, flexible: Bool) -> some View {
+        VStack(spacing: 0) {
+            // MARK: Drag handle
+            // Sheets only: as a flow step there is nothing to drag away.
+            if isSheet {
+                RoundedRectangle(cornerRadius: Radius.small)
+                    .fill(Color.gray.opacity(0.3))
+                    .frame(width: 40, height: 4)
+                    .padding(.top, 12)
+                    .padding(.bottom, 14)
+            } else {
+                Color.clear.frame(height: 8)
+            }
+            if flexible { Spacer(minLength: 0) }
+
+            // MARK: Icon
+            BrandCircleIcon(systemImage: "crown.fill", size: isCompact ? 48 : (isRoomy ? 96 : 80))
+                .padding(.bottom, isCompact ? 8 : (isRoomy ? 16 : 12))
+
+            // MARK: Title
+            VStack(spacing: isRoomy ? 8 : 6) {
+                Text(title)
+                    .font(.scaled(size: isCompact ? 22 : (isRoomy ? 28 : 26), weight: .bold))
+                    .foregroundColor(.brandText)
+                    .multilineTextAlignment(.center)
+                Text(subtitle)
+                    .font(.scaled(size: 15))
+                    .foregroundColor(.gray)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, isCompact ? 8 : (isRoomy ? 20 : 18))
+            if flexible { Spacer(minLength: 0) }
+
+            // MARK: Feature list
+            VStack(spacing: 0) {
+                ForEach(Array(ProFeature.allCases.enumerated()), id: \.element) { index, feature in
+                    if index > 0 { Divider().padding(.horizontal, 20) }
+                    featureRow(icon: feature.icon, text: feature.title, isCompact: isCompact, isRoomy: isRoomy)
+                }
+            }
+            .background(Color.white)
+            .cornerRadius(Radius.card)
+            .cardShadow()
+            .padding(.horizontal, 20)
+            .padding(.bottom, isRoomy ? 12 : 8)
+            if flexible { Spacer(minLength: 0) }
         }
     }
 
@@ -334,7 +352,7 @@ struct UpgradeSheetView: View {
     }
 
     // MARK: - Feature Row
-    private func featureRow(icon: String, text: String, isCompact: Bool) -> some View {
+    private func featureRow(icon: String, text: String, isCompact: Bool, isRoomy: Bool) -> some View {
         HStack(spacing: 14) {
             Image(systemName: icon)
                 .font(.scaled(size: 16))
@@ -348,7 +366,7 @@ struct UpgradeSheetView: View {
             Spacer()
         }
         .padding(.horizontal, 20)
-        .padding(.vertical, isCompact ? 6 : 11)
+        .padding(.vertical, isCompact ? 6 : (isRoomy ? 12 : 11))
     }
 
     // MARK: - Success overlay
