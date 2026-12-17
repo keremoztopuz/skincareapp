@@ -80,6 +80,7 @@
 /* Subscription */
 "continue_with_free" = "Continue with Free";
 "restore_purchases" = "Restore Purchases";
+"manage_subscription" = "Manage Subscription";
 "popular" = "POPULAR";
 "limited_recommendations" = "Limited recommendations";
 "last_5_scans" = "Last 5 recent scans";
