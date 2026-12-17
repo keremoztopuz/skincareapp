@@ -250,7 +250,7 @@
 
 "metric_hydration" = "Hydration Appearance";
 "metric_inflammation" = "Irritation Appearance";
-"metric_oiliness" = "Oiliness";
+"metric_oiliness" = "Est. Oiliness";
 "condition_recommendation_acne" = "Use cleansers containing salicylic acid. Prefer non-comedogenic moisturizers.";
 "condition_recommendation_redness" = "Use soothing products containing Centella or Niacinamide. Avoid harsh scrubs and extreme temperatures.";
 "condition_recommendation_pigmentation" = "Use products containing Vitamin C, Niacinamide, or Alpha Arbutin. Always apply SPF 50+ sunscreen.";
