@@ -249,10 +249,21 @@ struct HomeView: View {
                         // articles horizontal list
                         if vm.isLoading || !vm.articles.isEmpty {
                         VStack(alignment: .leading, spacing: 16) {
-                            Text(NSLocalizedString("latest_articles", comment: ""))
-                                .font(.scaled(size: 18, weight: .bold))
-                                .foregroundColor(.brandText)
-                                .padding(.horizontal, 20)
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(NSLocalizedString("latest_articles", comment: ""))
+                                    .font(.scaled(size: 18, weight: .bold))
+                                    .foregroundColor(.brandText)
+                                Spacer()
+                                if !vm.articles.isEmpty {
+                                    NavigationLink(destination: ArticlesListView(articles: vm.articles)) {
+                                        Text(NSLocalizedString("see_all", comment: ""))
+                                            .font(.scaled(size: 15, weight: .semibold))
+                                            .foregroundColor(.brandPrimary)
+                                            .frame(minHeight: 44)
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 20)
 
                             if vm.isLoading && vm.articles.isEmpty {
                                 ScrollView(.horizontal, showsIndicators: false) {
