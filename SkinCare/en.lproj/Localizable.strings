@@ -223,7 +223,7 @@
 "loading_full_details" = "Loading full details...";
 "no_product_description" = "No description available for this product.";
 "edit_profile" = "Edit Profile";
-"full_name" = "Full Name";
+"full_name" = "Name";
 "age" = "Age";
 "age_range" = "Age Range";
 "gender" = "Gender";
