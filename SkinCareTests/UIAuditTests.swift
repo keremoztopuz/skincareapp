@@ -6,6 +6,7 @@
 import Testing
 import Foundation
 import UIKit
+internal import CoreData
 @testable import SkinCare
 
 /// Pure rules behind the UI audit fixes: the history badge, the routine
