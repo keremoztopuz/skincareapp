@@ -189,7 +189,7 @@
 "skin_type" = "Cilt Tipi";
 "overall_score" = "Genel Skor";
 "enter_your_name" = "Adınızı girin";
-"search_products" = "Ürün Ara";
+"search_products" = "Ürün, içerik veya cilt tipi";
 "scans_left" = "%lld tarama kaldı.";
 "monthly_scan_limit_expired" = "Aylık tarama limiti doldu.";
 "analyzing" = "Analiz ediliyor...";
