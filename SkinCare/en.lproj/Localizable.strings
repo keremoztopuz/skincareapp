@@ -230,7 +230,7 @@
 "skin_type" = "Skin Type";
 "overall_score" = "Overall Score";
 "enter_your_name" = "Enter your name";
-"search_products" = "Search Products";
+"search_products" = "Product, ingredient or skin type";
 "scans_left" = "%lld scans left.";
 "monthly_scan_limit_expired" = "Monthly scanning limit has expired.";
 "analyzing" = "Analyzing...";
