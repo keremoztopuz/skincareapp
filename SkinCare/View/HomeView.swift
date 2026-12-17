@@ -296,6 +296,8 @@ struct HomeView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
             vm.fetchStatistics()
             vm.fetchRoutineSummary()
+            // Picks up a personalization that failed while offline.
+            Task { await vm.refreshRecommendations() }
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSManagedObjectContextDidSave, object: context)) { _ in
             vm.fetchStatistics()
