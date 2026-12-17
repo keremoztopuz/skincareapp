@@ -107,7 +107,7 @@ struct HomeView: View {
                         
                         // skin health grid
                         VStack(alignment: .leading, spacing: 16) {
-                            Text(NSLocalizedString("your_skin_health_avg", comment: ""))
+                            Text(NSLocalizedString("your_latest_scan", comment: ""))
                                 .font(.scaled(size: 18, weight: .bold))
                                 .foregroundColor(.brandText)
 
@@ -118,10 +118,10 @@ struct HomeView: View {
                                 ],
                                 spacing: 12
                             ) {
-                                MetricCard(value: vm.hasStatistics ? "\(vm.avgOverallScore)" : "—", label: AppStrings.overallScore, progress: vm.hasStatistics ? Double(vm.avgOverallScore) : nil)
-                                MetricCard(value: vm.hasStatistics ? ScoreFormat.percent(vm.avgHydration) : "—", label: AppStrings.hydration, progress: vm.hasStatistics ? Double(vm.avgHydration) : nil)
-                                MetricCard(value: vm.hasStatistics ? ScoreFormat.percent(vm.avgOiliness) : "—", label: AppStrings.oiliness, progress: vm.hasStatistics ? Double(vm.avgOiliness) : nil)
-                                MetricCard(value: vm.hasStatistics ? ScoreFormat.percent(vm.avgInflammation) : "—", label: AppStrings.inflammation, progress: vm.hasStatistics ? Double(vm.avgInflammation) : nil)
+                                MetricCard(value: vm.hasStatistics ? "\(vm.latestOverallScore)" : "—", label: AppStrings.overallScore, progress: vm.hasStatistics ? Double(vm.latestOverallScore) : nil, change: vm.overallChange)
+                                MetricCard(value: vm.hasStatistics ? ScoreFormat.percent(vm.latestHydration) : "—", label: AppStrings.hydration, progress: vm.hasStatistics ? Double(vm.latestHydration) : nil)
+                                MetricCard(value: vm.hasStatistics ? ScoreFormat.percent(vm.latestOiliness) : "—", label: AppStrings.oiliness, progress: vm.hasStatistics ? Double(vm.latestOiliness) : nil)
+                                MetricCard(value: vm.hasStatistics ? ScoreFormat.percent(vm.latestInflammation) : "—", label: AppStrings.inflammation, progress: vm.hasStatistics ? Double(vm.latestInflammation) : nil)
                             }
 
                             // The four bars look alike but point different
@@ -391,15 +391,36 @@ struct MetricCard: View {
     let value: String
     let label: String
     var progress: Double? = nil
+    /// Change since the previous scan, higher is better. Same chip as the
+    /// history cards; hidden when there is no earlier scan or no change.
+    var change: Int? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(value)
-                    .font(.scaled(size: 25, weight: .bold))
-                    .foregroundColor(.brandPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(value)
+                        .font(.scaled(size: 25, weight: .bold))
+                        .foregroundColor(.brandPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+
+                    if let change, change != 0 {
+                        HStack(spacing: 2) {
+                            Image(systemName: change > 0 ? "arrow.up" : "arrow.down")
+                                .font(.scaled(size: 10, weight: .bold))
+                            Text("\(abs(change))")
+                                .font(.scaled(size: 12, weight: .bold))
+                        }
+                        .foregroundColor(change > 0 ? .brandPositive : .brandNegative)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .background((change > 0 ? Color.brandPositive : Color.brandNegative).opacity(0.1))
+                        .cornerRadius(Radius.small)
+                        .accessibilityLabel(Text(String.localizedStringWithFormat(
+                            NSLocalizedString("change_since_last_scan_%lld", comment: ""), change)))
+                    }
+                }
 
                 Text(label)
                     .font(.scaled(size: 13, weight: .medium))
