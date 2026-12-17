@@ -145,3 +145,22 @@ struct ArticleBodyTests {
         #expect(body.sources.isEmpty)
     }
 }
+
+/// The general care shelf: the free tier's first two products must cover
+/// two different routine steps, not two cleansers.
+struct GeneralCareOrderTests {
+    @Test func interleavesOneItemPerGroupFirst() {
+        let groups = [["c1", "c2"], ["m1", "m2"], ["s1", "s2"]]
+        #expect(ResultsViewModel.interleave(groups) == ["c1", "m1", "s1", "c2", "m2", "s2"])
+    }
+
+    @Test func freeTierCutOffSpansTwoSteps() {
+        let groups = [["c1", "c2"], ["m1", "m2"], ["s1"]]
+        #expect(Array(ResultsViewModel.interleave(groups).prefix(2)) == ["c1", "m1"])
+    }
+
+    @Test func toleratesShortAndEmptyGroups() {
+        #expect(ResultsViewModel.interleave([["c1"], [], ["s1", "s2"]]) == ["c1", "s1", "s2"])
+        #expect(ResultsViewModel.interleave([[String]]()).isEmpty)
+    }
+}
