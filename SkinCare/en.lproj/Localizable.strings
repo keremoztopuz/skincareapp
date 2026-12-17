@@ -96,7 +96,7 @@
 "onboarding_title_2" = "AI-Powered Skin Analysis";
 "onboarding_desc_2" = "Let AI analyze your skin in seconds.";
 "onboarding_title_3" = "Secure & Private";
-"onboarding_desc_3" = "Your history is saved on this device. With your permission, your face crop, age and skin type are sent securely for AI analysis.";
+"onboarding_desc_3" = "Your history is saved on this device. With your permission, your face crop, age and skin type are processed securely for AI analysis.";
 "onboarding_title_4" = "Track Your Progress";
 "onboarding_desc_4" = "Save every analysis and see how you improve over time.";
 "back" = "Back";
