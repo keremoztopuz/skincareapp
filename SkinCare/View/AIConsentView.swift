@@ -3,6 +3,7 @@ import SwiftUI
 struct AIConsentView: View {
     @Environment(\.dismiss) private var dismiss
     let onAccept: () -> Void
+    @State private var showNotice = false
 
     var body: some View {
         NavigationStack {
@@ -30,6 +31,33 @@ struct AIConsentView: View {
                         .padding(16)
                         .background(Color.white)
                         .cornerRadius(Radius.card)
+                    // The medical notice sits on the one screen every user
+                    // passes before their first score, not only in Settings.
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(alignment: .top, spacing: 10) {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .font(.scaled(size: 15))
+                                .foregroundColor(.brandPrimary)
+                                .accessibilityHidden(true)
+                            Text("disclaimer_medical")
+                                .font(.scaled(size: 14))
+                                .foregroundColor(.brandText)
+                                .lineSpacing(3)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Button { showNotice = true } label: {
+                            Text("important_notice")
+                                .font(.scaled(size: 14, weight: .semibold))
+                                .foregroundColor(.brandPrimary)
+                                .underline()
+                                .frame(minHeight: 44, alignment: .leading)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.brandBlush)
+                    .cornerRadius(Radius.card)
                     LegalFooter()
                     Button("ai_consent_accept") {
                         UserDefaults.standard.set(true, forKey: AIAnalysisConsent.key)
@@ -46,5 +74,6 @@ struct AIConsentView: View {
             }
             .background(Color.brandBackground)
         }
+        .sheet(isPresented: $showNotice) { DisclaimerView() }
     }
 }
