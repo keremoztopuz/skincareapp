@@ -382,3 +382,10 @@
 "search_articles" = "Makalelerde ara";
 "all_types" = "Tümü";
 "no_articles_found" = "Makale bulunamadı";
+"routine_reminders" = "Günlük hatırlatıcılar";
+"reminders_denied_title" = "Bildirimler kapalı";
+"reminders_denied_message" = "Rutin hatırlatıcıları almak için Ayarlar'dan Skinner bildirimlerini açın.";
+"reminder_morning_title" = "Sabah rutini";
+"reminder_morning_body" = "Sabah cilt bakım rutininizin zamanı geldi.";
+"reminder_evening_title" = "Akşam rutini";
+"reminder_evening_body" = "Akşam cilt bakım rutininizin zamanı geldi.";
