@@ -5,6 +5,8 @@ struct RoutineView: View {
     @StateObject private var vm = RoutineViewModel()
     @State private var showUpgrade = false
     @State private var selectedProduct: Product? = nil
+    @State private var remindersOn = RoutineReminders.shared.isEnabled
+    @State private var remindersDenied = false
 
     // Observed so the locked screen unlocks the moment the user buys Pro in
     // the upgrade sheet this very screen presents.
@@ -32,6 +34,16 @@ struct RoutineView: View {
             vm.loadRoutine()
         }
         .sheet(isPresented: $showUpgrade) { UpgradeSheetView() }
+        .alert("reminders_denied_title", isPresented: $remindersDenied) {
+            Button(NSLocalizedString("open_settings", comment: "")) {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            }
+            Button(AppStrings.cancel, role: .cancel) {}
+        } message: {
+            Text("reminders_denied_message")
+        }
         .sheet(isPresented: $vm.showAddProduct) {
             ProductPickerSheet(
                 productTypes: vm.addingProductTypes,
@@ -70,10 +82,72 @@ struct RoutineView: View {
 
                 stepsList
 
+                reminderCard
+
                 Spacer(minLength: 40)
             }
             .padding(.top, 16)
         }
+    }
+
+    // MARK: - Reminders
+
+    /// A routine is only useful if it is done; the daily nudge is what the
+    /// streak on the profile depends on.
+    private var reminderCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Toggle(isOn: Binding(
+                get: { remindersOn },
+                set: { wantsOn in
+                    if wantsOn {
+                        Task {
+                            let granted = await RoutineReminders.shared.enable()
+                            remindersOn = granted
+                            remindersDenied = !granted
+                        }
+                    } else {
+                        RoutineReminders.shared.disable()
+                        remindersOn = false
+                    }
+                }
+            )) {
+                HStack(spacing: 10) {
+                    Image(systemName: "bell.fill")
+                        .foregroundColor(.brandPrimary)
+                        .accessibilityHidden(true)
+                    Text(NSLocalizedString("routine_reminders", comment: ""))
+                        .font(.scaled(size: 16, weight: .semibold))
+                        .foregroundColor(.brandText)
+                }
+            }
+            .tint(.brandPrimary)
+
+            if remindersOn {
+                reminderTimeRow(title: NSLocalizedString("morning", comment: ""), slot: .morning)
+                reminderTimeRow(title: NSLocalizedString("evening", comment: ""), slot: .evening)
+            }
+        }
+        .padding(16)
+        .background(Color.white)
+        .cornerRadius(Radius.card)
+        .cardShadow()
+        .padding(.horizontal, 20)
+    }
+
+    private func reminderTimeRow(title: String, slot: RoutineReminders.Slot) -> some View {
+        DatePicker(
+            title,
+            selection: Binding(
+                get: { Calendar.current.date(from: RoutineReminders.shared.time(for: slot)) ?? Date() },
+                set: { date in
+                    RoutineReminders.shared.setTime(
+                        Calendar.current.dateComponents([.hour, .minute], from: date), for: slot)
+                }
+            ),
+            displayedComponents: .hourAndMinute
+        )
+        .font(.scaled(size: 15))
+        .foregroundColor(.brandText)
     }
 
     // MARK: - Time Picker
