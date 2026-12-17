@@ -35,11 +35,15 @@ class HomeViewModel: ObservableObject {
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
 
-    // Average Statistics
-    @Published var avgOverallScore: Int = 0
-    @Published var avgHydration: Int = 0
-    @Published var avgOiliness: Int = 0
-    @Published var avgInflammation: Int = 0
+    // Latest scan. An average over all history hid progress: a user whose
+    // newest scan scored 56 still saw 39 on Home.
+    @Published var latestOverallScore: Int = 0
+    @Published var latestHydration: Int = 0
+    @Published var latestOiliness: Int = 0
+    @Published var latestInflammation: Int = 0
+    /// Overall score change against the scan before the latest one; nil
+    /// when there is only one dated scan.
+    @Published var overallChange: Int?
     @Published var hasStatistics = false
 
     // Overall score trend, oldest first, capped to the last 10 scans.
@@ -134,20 +138,21 @@ class HomeViewModel: ObservableObject {
         let records = (manager ?? .shared).fetchAnalysisRecords()
         hasStatistics = !records.isEmpty
         guard hasStatistics else {
-            avgOverallScore = 0
-            avgHydration = 0
-            avgOiliness = 0
-            avgInflammation = 0
+            latestOverallScore = 0
+            latestHydration = 0
+            latestOiliness = 0
+            latestInflammation = 0
+            overallChange = nil
             scoreTrend = []
             return
         }
-        
-        let count = Double(records.count)
-        let totalOverall = records.reduce(0.0) { $0 + $1.overallScore }
-        let totalHydration = records.reduce(0.0) { $0 + $1.hydrationScore }
-        let totalOiliness = records.reduce(0.0) { $0 + $1.oilinessScore }
-        let totalInflammation = records.reduce(0.0) { $0 + $1.inflammationScore }
-        
+
+        // Newest first by date; an undated record sorts last, so it is only
+        // "latest" when nothing else exists.
+        let byDate = records.sorted { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }
+        let latest = byDate[0]
+        let previous = byDate.dropFirst().first { $0.date != nil }
+
         let trend = records
             .compactMap { record -> ScoreTrendPoint? in
                 guard let date = record.date else { return nil }
@@ -156,10 +161,13 @@ class HomeViewModel: ObservableObject {
             .sorted { $0.date < $1.date }
             .suffix(10)
 
-        avgOverallScore = ScoreFormat.whole(totalOverall / count)
-        avgHydration = ScoreFormat.whole(totalHydration / count)
-        avgOiliness = ScoreFormat.whole(totalOiliness / count)
-        avgInflammation = ScoreFormat.whole(totalInflammation / count)
+        latestOverallScore = ScoreFormat.whole(latest.overallScore)
+        latestHydration = ScoreFormat.whole(latest.hydrationScore)
+        latestOiliness = ScoreFormat.whole(latest.oilinessScore)
+        latestInflammation = ScoreFormat.whole(latest.inflammationScore)
+        overallChange = previous.map {
+            ScoreFormat.wholeChange(from: $0.overallScore, to: latest.overallScore)
+        }
         scoreTrend = Array(trend)
     }
     
