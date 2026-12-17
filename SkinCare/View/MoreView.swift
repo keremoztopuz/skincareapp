@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 import RevenueCat
 
 struct MoreView: View {
@@ -14,6 +15,7 @@ struct MoreView: View {
     @State private var isRestoring = false
     @State private var restoreMessage: String?
     @State private var showRevokeConsent = false
+    @State private var showManageSubscriptions = false
     @EnvironmentObject private var appVM: ContentViewModel
 
     private var isPremium: Bool { subscriptionManager.isPremium }
@@ -240,6 +242,18 @@ struct MoreView: View {
                             .buttonStyle(.plain)
                             .disabled(isRestoring)
 
+                            // Weekly subscribers need a way to cancel that
+                            // does not mean digging through iOS Settings.
+                            if subscriptionManager.hasActiveSubscription {
+                                Button { showManageSubscriptions = true } label: {
+                                    SettingsRow(
+                                        icon: "creditcard",
+                                        title: NSLocalizedString("manage_subscription", comment: "")
+                                    )
+                                }
+                                .buttonStyle(.plain)
+                            }
+
                             Button { showCredits = true } label: {
                                 SettingsRow(
                                     icon: "text.book.closed",
@@ -348,6 +362,7 @@ struct MoreView: View {
         .sheet(isPresented: $showEditProfile, onDismiss: { vm.loadProfile() }) {
             ProfileEditSheet()
         }
+        .manageSubscriptionsSheet(isPresented: $showManageSubscriptions)
         .sheet(isPresented: $showUpgrade) {
             UpgradeSheetView()
         }
