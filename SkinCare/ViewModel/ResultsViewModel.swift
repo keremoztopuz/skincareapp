@@ -170,20 +170,31 @@ class ResultsViewModel: ObservableObject {
     /// Clear skin still deserves a shelf: one or two staples per routine step
     /// instead of a section that draws nothing.
     private func fetchGeneralCare() async -> FetchOutcome {
-        var products: [Product] = []
+        var groups: [[Product]] = []
         var firstError: Error?
 
         for type in ConditionDetector.generalCareProductTypes {
             do {
                 let matches = try await CatalogueService.shared.fetchProductsByType(type)
-                products.append(contentsOf: matches.prefix(2))
+                groups.append(Array(matches.prefix(2)))
             } catch {
                 AppLog.error("General care product fetch failed", error)
                 if firstError == nil { firstError = error }
             }
         }
 
-        return (products, firstError)
+        return (Self.interleave(groups), firstError)
+    }
+
+    /// Round-robin across the groups: every group's first item, then every
+    /// group's second. The free tier shows only the first two products, and
+    /// grouped by type those were both cleansers; interleaved they are a
+    /// cleanser and a moisturizer.
+    static func interleave<T>(_ groups: [[T]]) -> [T] {
+        let depth = groups.map(\.count).max() ?? 0
+        return (0..<depth).flatMap { index in
+            groups.compactMap { index < $0.count ? $0[index] : nil }
+        }
     }
 
     // MARK: - Advice copy
