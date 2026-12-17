@@ -423,3 +423,9 @@
 "frequency_as_needed" = "As needed";
 "upgrade_feature_routine" = "Personalized morning and evening routine";
 "purchase_pending_title" = "Purchase pending";
+
+"see_all" = "See All";
+"all_articles" = "All Articles";
+"search_articles" = "Search articles";
+"all_types" = "All";
+"no_articles_found" = "No articles found";
