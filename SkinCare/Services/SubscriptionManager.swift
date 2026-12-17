@@ -71,7 +71,11 @@ class SubscriptionManager: ObservableObject {
         customerInfoTask = Task { [weak self] in
             for await info in Purchases.shared.customerInfoStream {
                 let entitled = info.entitlements[Self.proEntitlementID]?.isActive == true
-                await MainActor.run { self?.isPremium = entitled }
+                let renewing = !info.activeSubscriptions.isEmpty
+                await MainActor.run {
+                    self?.isPremium = entitled
+                    self?.hasActiveSubscription = renewing
+                }
             }
         }
     }
@@ -87,11 +91,17 @@ class SubscriptionManager: ObservableObject {
                 // identifier fixed it would only grant Pro to any future
                 // non-Pro subscription SKU.
                 self.isPremium = info.entitlements[Self.proEntitlementID]?.isActive == true
+                self.hasActiveSubscription = !info.activeSubscriptions.isEmpty
             }
         }
     }
 
     let freeMonthlyLimit = 5
+
+    /// True while an App Store subscription (the weekly plan) is active.
+    /// Settings shows "Manage subscription" only then: a lifetime purchase
+    /// has nothing to cancel, so the row would open an empty sheet.
+    @Published private(set) var hasActiveSubscription = false
 
     var isPremium: Bool {
         get { UserDefaults.standard.bool(forKey: "isPremium") }
