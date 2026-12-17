@@ -211,7 +211,7 @@
 "condition_recommendation_acne" = "Salisilik asit içeren temizleyiciler kullanın. Komedojenik olmayan nemlendiricileri tercih edin.";
 "condition_recommendation_redness" = "Centella veya niasinamid içeren yatıştırıcı ürünler kullanın. Sert peelinglerden ve aşırı sıcaklıklardan kaçının.";
 "condition_recommendation_pigmentation" = "C vitamini, niasinamid veya alfa arbutin içeren ürünler kullanın. Her zaman SPF 50+ güneş kremi uygulayın.";
-"condition_recommendation_wrinkles" = "Retinol ve peptit içeren ürünler kullanın. Cildinizi güneşten koruyun ve bol su için.";
+"condition_recommendation_wrinkles" = "Retinol ve peptit içeren ürünler kullanın ve cildinizi her gün güneşten koruyun.";
 "condition_recommendation_eyebags" = "Soğuk kompres uygulayın ve kafein içeren göz çevresi kremlerini tercih edin. Uyku düzeninize dikkat edin.";
 "condition_recommendation_hydration" = "Hyaluronik asit serumları ve seramid açısından zengin nemlendiriciler kullanın.";
 
