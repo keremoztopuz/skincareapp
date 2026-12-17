@@ -47,62 +47,63 @@ struct UpgradeSheetView: View {
         ZStack {
             Color.brandBackground.ignoresSafeArea()
 
-            // Scrolls only when the content is taller than the sheet, so the
-            // tail (restore / continue free / legal) stays reachable on short
-            // screens without changing how it feels on tall ones.
+            // One still screen: the plans and every action are pinned to the
+            // bottom, so "continue free" is never below the fold. Only the
+            // pitch above them can scroll, and only when it cannot fit
+            // (iPhone SE with large text).
             GeometryReader { proxy in
-            // Short screens (iPhone SE) get a smaller crown and tighter
-            // spacing so the plan picker stays above the fold.
             let isCompact = proxy.size.height < 700
-            ScrollView {
             VStack(spacing: 0) {
+                ScrollView {
+                    VStack(spacing: 0) {
+                        // MARK: Drag handle
+                        // Sheets only: as a flow step there is nothing to drag away.
+                        if isSheet {
+                            RoundedRectangle(cornerRadius: Radius.small)
+                                .fill(Color.gray.opacity(0.3))
+                                .frame(width: 40, height: 4)
+                                .padding(.top, 12)
+                                .padding(.bottom, 14)
+                        } else {
+                            Color.clear.frame(height: 8)
+                        }
 
-                // MARK: Drag handle
-                // Sheets only: as a flow step there is nothing to drag away.
-                if isSheet {
-                    RoundedRectangle(cornerRadius: Radius.small)
-                        .fill(Color.gray.opacity(0.3))
-                        .frame(width: 40, height: 4)
-                        .padding(.top, 14)
-                        .padding(.bottom, 24)
-                } else {
-                    Color.clear.frame(height: 24)
-                }
+                        // MARK: Icon
+                        BrandCircleIcon(systemImage: "crown.fill", size: isCompact ? 48 : 80)
+                            .padding(.bottom, isCompact ? 8 : 12)
 
-                // MARK: Icon
-                BrandCircleIcon(systemImage: "crown.fill", size: isCompact ? 84 : 110)
-                    .padding(.bottom, isCompact ? 12 : 20)
+                        // MARK: Title
+                        VStack(spacing: 6) {
+                            Text(title)
+                                .font(.scaled(size: isCompact ? 22 : 26, weight: .bold))
+                                .foregroundColor(.brandText)
+                                .multilineTextAlignment(.center)
+                            Text(subtitle)
+                                .font(.scaled(size: 15))
+                                .foregroundColor(.gray)
+                                .multilineTextAlignment(.center)
+                        }
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, isCompact ? 8 : 18)
 
-                // MARK: Title
-                VStack(spacing: 8) {
-                    Text(title)
-                        .font(.scaled(size: isCompact ? 23 : 28, weight: .bold))
-                        .foregroundColor(.brandText)
-                        .multilineTextAlignment(.center)
-                    Text(subtitle)
-                        .font(.scaled(size: 15))
-                        .foregroundColor(.gray)
-                        .multilineTextAlignment(.center)
-                }
-                .padding(.horizontal, 24)
-                .padding(.bottom, isCompact ? 18 : 28)
-
-                // MARK: Feature list
-                VStack(spacing: 0) {
-                    ForEach(Array(ProFeature.allCases.enumerated()), id: \.element) { index, feature in
-                        if index > 0 { Divider().padding(.horizontal, 20) }
-                        featureRow(icon: feature.icon, text: feature.title)
+                        // MARK: Feature list
+                        VStack(spacing: 0) {
+                            ForEach(Array(ProFeature.allCases.enumerated()), id: \.element) { index, feature in
+                                if index > 0 { Divider().padding(.horizontal, 20) }
+                                featureRow(icon: feature.icon, text: feature.title, isCompact: isCompact)
+                            }
+                        }
+                        .background(Color.white)
+                        .cornerRadius(Radius.card)
+                        .cardShadow()
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 8)
                     }
                 }
-                .background(Color.white)
-                .cornerRadius(Radius.card)
-                .cardShadow()
-                .padding(.horizontal, 20)
-
-                Spacer()
+                .scrollBounceBehavior(.basedOnSize)
 
                 // MARK: Plan picker
-                VStack(spacing: 10) {
+                VStack(spacing: 8) {
                     planRow(
                         plan: .weekly,
                         title: AppStrings.pro,
@@ -119,23 +120,25 @@ struct UpgradeSheetView: View {
                     )
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 16)
-                .padding(.bottom, 12)
+                .padding(.top, 8)
+                .padding(.bottom, 8)
 
                 // MARK: Price and renewal disclosure
                 Text(disclosureText)
-                    .font(.scaled(size: 13))
+                    .font(.scaled(size: 12))
                     .foregroundColor(.gray)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 24)
-                    .padding(.bottom, 12)
+                    .padding(.bottom, 8)
 
                 // MARK: Buy button
                 if isLoadingPrices {
                     ProgressView()
+                        .padding(.bottom, 8)
                 } else if priceLoadFailed || selectedPackage == nil {
                     Button(AppStrings.tryAgain, action: loadPrices)
-                        .padding(.bottom, 12)
+                        .padding(.bottom, 8)
                 }
                 Button {
                     purchase(plan: selectedPlan)
@@ -156,33 +159,36 @@ struct UpgradeSheetView: View {
                 .disabled(isPurchasing || isLoadingPrices || selectedPackage == nil)
                 .padding(.horizontal, 20)
 
-                // MARK: Restore + continue free
-                Button {
-                    restore()
-                } label: {
-                    Text(NSLocalizedString("restore_purchases", comment: ""))
-                        .font(.scaled(size: 13, weight: .medium))
-                        .foregroundColor(.gray.opacity(0.7))
-                        .padding(.top, 12)
-                }
-                .disabled(isPurchasing)
-
+                // MARK: Continue free
                 Button {
                     finish(isPremium: false)
                 } label: {
                     Text(NSLocalizedString("continue_with_free", comment: ""))
-                        .font(.scaled(size: 15))
-                        .foregroundColor(.gray)
+                        .font(.scaled(size: 15, weight: .medium))
+                        .foregroundColor(.brandText.opacity(0.7))
+                        .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
+                        .contentShape(Rectangle())
                 }
 
-                LegalFooter()
-
-                Color.clear.frame(height: 8)
+                // MARK: Restore + legal, one line
+                HStack(spacing: 6) {
+                    Button {
+                        restore()
+                    } label: {
+                        Text(NSLocalizedString("restore_purchases", comment: ""))
+                    }
+                    .disabled(isPurchasing)
+                    Text("·")
+                    LegalFooter()
+                }
+                .font(.scaled(size: 12))
+                .foregroundColor(.gray)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 6)
             }
-            .frame(minHeight: proxy.size.height)
-            }
-            .scrollBounceBehavior(.basedOnSize)
             }
         }
         .presentationDetents(isSheet ? [.large] : [])
@@ -313,7 +319,7 @@ struct UpgradeSheetView: View {
                 Spacer()
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 14)
+            .padding(.vertical, 11)
             .background(Color.white)
             .cornerRadius(Radius.card)
             .overlay(
@@ -328,7 +334,7 @@ struct UpgradeSheetView: View {
     }
 
     // MARK: - Feature Row
-    private func featureRow(icon: String, text: String) -> some View {
+    private func featureRow(icon: String, text: String, isCompact: Bool) -> some View {
         HStack(spacing: 14) {
             Image(systemName: icon)
                 .font(.scaled(size: 16))
@@ -342,7 +348,7 @@ struct UpgradeSheetView: View {
             Spacer()
         }
         .padding(.horizontal, 20)
-        .padding(.vertical, 14)
+        .padding(.vertical, isCompact ? 6 : 11)
     }
 
     // MARK: - Success overlay
