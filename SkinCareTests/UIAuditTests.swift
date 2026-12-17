@@ -195,3 +195,61 @@ struct PhotoQualityTests {
         #expect(white > PhotoQuality.maxBrightness)
     }
 }
+
+/// Small findings: search fields, the articles list, routine slots, reminders.
+@MainActor
+struct SmallFindingsTests {
+    private func product(_ json: String) throws -> Product {
+        try JSONDecoder().decode(Product.self, from: Data(json.utf8))
+    }
+
+    @Test func searchFindsIngredientTypeAndSkinType() throws {
+        let gel = try product("""
+        {"id":"7F1E5E0C-1111-4C1A-9E7B-000000000001","name":"Cleanance Gel","brand":"Avène",
+         "product_type":"cleanser","active_ingredients":"Niacinamide, Zinc","skin_types":["oily"]}
+        """)
+        #expect(SearchViewModel.matches(gel, query: "niacin"))
+        #expect(SearchViewModel.matches(gel, query: "avene"))          // diacritics ignored
+        #expect(SearchViewModel.matches(gel, query: "cleanser"))
+        #expect(SearchViewModel.matches(gel, query: AppStrings.localizedProductType("cleanser")))
+        #expect(SearchViewModel.matches(gel, query: AppStrings.localizedSkinType("oily")))
+        #expect(!SearchViewModel.matches(gel, query: "retinol"))
+    }
+
+    @Test func articlesFilterByTypeAndText() throws {
+        let decoder = JSONDecoder()
+        let articles = try decoder.decode([Articles].self, from: Data("""
+        [{"id":"7F1E5E0C-2222-4C1A-9E7B-000000000001","title":"Sunscreen basics","content":"SPF explained","article_type":"Tips"},
+         {"id":"7F1E5E0C-2222-4C1A-9E7B-000000000002","title":"New retinol launch","content":"A product","article_type":"Product News"}]
+        """.utf8))
+        let tips = articles[0].localizedType
+        #expect(ArticlesListView.filter(articles, type: nil, query: "").count == 2)
+        #expect(ArticlesListView.filter(articles, type: tips, query: "").map(\.title) == ["Sunscreen basics"])
+        #expect(ArticlesListView.filter(articles, type: nil, query: "spf").map(\.title) == ["Sunscreen basics"])
+        #expect(ArticlesListView.filter(articles, type: tips, query: "retinol").isEmpty)
+    }
+
+    @Test func swappingASlotsProductKeepsItsTick() throws {
+        let manager = LocalPersistenceManager(context: PersistenceController(inMemory: true).container.viewContext)
+        manager.saveRoutineItem(productId: UUID(), productName: "A", productBrand: nil, productImageUrl: nil,
+                                productType: "cleanser", routineTime: "morning", stepOrder: 0, isManuallyAdded: true)
+        let firstID = try #require(manager.fetchRoutineItems(for: "morning").first?.id)
+        manager.saveRoutineItem(productId: UUID(), productName: "B", productBrand: nil, productImageUrl: nil,
+                                productType: "cleanser", routineTime: "morning", stepOrder: 0, isManuallyAdded: true)
+        let items = manager.fetchRoutineItems(for: "morning")
+        #expect(items.count == 1)
+        #expect(items.first?.productName == "B")
+        #expect(items.first?.id == firstID)
+    }
+
+    @Test func reminderTimesDefaultAndPersist() throws {
+        let defaults = try #require(UserDefaults(suiteName: "RoutineRemindersTests"))
+        defaults.removePersistentDomain(forName: "RoutineRemindersTests")
+        let reminders = RoutineReminders(defaults: defaults)
+        #expect(reminders.time(for: .morning) == DateComponents(hour: 8, minute: 30))
+        #expect(reminders.time(for: .evening) == DateComponents(hour: 21, minute: 30))
+        reminders.setTime(DateComponents(hour: 7, minute: 5), for: .morning)
+        #expect(reminders.time(for: .morning) == DateComponents(hour: 7, minute: 5))
+        #expect(!reminders.isEnabled)
+    }
+}
