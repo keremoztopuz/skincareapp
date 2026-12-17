@@ -27,14 +27,27 @@ class SearchViewModel: ObservableObject {
     }
 
     var filteredProducts: [Product] {
-        if searchText.isEmpty {
-            return products
-        } else {
-            return products.filter {
-                $0.name.localizedCaseInsensitiveContains(searchText)
-                    || ($0.brand?.localizedCaseInsensitiveContains(searchText) ?? false)
-            }
+        let query = searchText.trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty else { return products }
+        return products.filter { Self.matches($0, query: query) }
+    }
+
+    /// Name and brand alone missed the searches people actually make:
+    /// "niacinamide", "güneş kremi", "yağlı cilt". Types are matched both by
+    /// their catalogue key and by the name the user sees in their language.
+    static func matches(_ product: Product, query: String) -> Bool {
+        var fields: [String] = [product.name]
+        if let brand = product.brand { fields.append(brand) }
+        if let ingredients = product.activeIngredients { fields.append(ingredients) }
+        if let type = product.productType {
+            fields.append(type.replacingOccurrences(of: "_", with: " "))
+            fields.append(AppStrings.localizedProductType(type))
         }
+        for skinType in product.skinTypes ?? [] {
+            fields.append(skinType)
+            fields.append(AppStrings.localizedSkinType(skinType))
+        }
+        return fields.contains { $0.localizedStandardContains(query) }
     }
 
     @MainActor
