@@ -207,7 +207,7 @@
 "condition_healthy" = "Dengeli";
 "metric_hydration" = "Nem Görünümü";
 "metric_inflammation" = "Tahriş Görünümü";
-"metric_oiliness" = "Yağlılık";
+"metric_oiliness" = "Tahmini Yağlılık";
 "condition_recommendation_acne" = "Salisilik asit içeren temizleyiciler kullanın. Komedojenik olmayan nemlendiricileri tercih edin.";
 "condition_recommendation_redness" = "Centella veya niasinamid içeren yatıştırıcı ürünler kullanın. Sert peelinglerden ve aşırı sıcaklıklardan kaçının.";
 "condition_recommendation_pigmentation" = "C vitamini, niasinamid veya alfa arbutin içeren ürünler kullanın. Her zaman SPF 50+ güneş kremi uygulayın.";
