@@ -294,6 +294,10 @@
 "analysis_error_network" = "Analiz servisine ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.";
 "analysis_error_busy" = "Analiz servisi şu anda yoğun. Lütfen biraz sonra tekrar deneyin.";
 "analysis_error_server" = "Analiz servisi bir sorun bildirdi. Lütfen daha sonra tekrar deneyin.";
+"analysis_error_too_far" = "Yüzünüz çok uzakta. Telefonu yaklaştırın ki yüzünüz oval çerçeveyi doldursun. Fotoğraf gönderilmedi.";
+"analysis_error_angle" = "Başınızı çevirmeden ve eğmeden doğrudan kameraya bakın. Fotoğraf gönderilmedi.";
+"analysis_error_too_dark" = "Fotoğraf çok karanlık. Yüzünüzü pencereye ya da aydınlık bir ışığa dönüp tekrar deneyin. Fotoğraf gönderilmedi.";
+"analysis_error_too_bright" = "Fotoğraf çok parlak. Doğrudan ışıktan uzaklaşıp tekrar deneyin. Fotoğraf gönderilmedi.";
 /* Score visualization additions */
 "score_trend" = "Skor Trendi";
 "overall_band_excellent" = "Çok iyi";
