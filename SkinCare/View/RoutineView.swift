@@ -7,6 +7,13 @@ struct RoutineView: View {
     @State private var selectedProduct: Product? = nil
     @State private var remindersOn = RoutineReminders.shared.isEnabled
     @State private var remindersDenied = false
+    /// Held as view state so the pickers redraw the moment a time changes;
+    /// RoutineReminders is the store, not something SwiftUI observes.
+    @State private var reminderTimes: [RoutineReminders.Slot: Date] = Dictionary(
+        uniqueKeysWithValues: RoutineReminders.Slot.allCases.map { slot in
+            (slot, Calendar.current.date(from: RoutineReminders.shared.time(for: slot)) ?? Date())
+        }
+    )
 
     // Observed so the locked screen unlocks the moment the user buys Pro in
     // the upgrade sheet this very screen presents.
@@ -138,8 +145,9 @@ struct RoutineView: View {
         DatePicker(
             title,
             selection: Binding(
-                get: { Calendar.current.date(from: RoutineReminders.shared.time(for: slot)) ?? Date() },
+                get: { reminderTimes[slot] ?? Date() },
                 set: { date in
+                    reminderTimes[slot] = date
                     RoutineReminders.shared.setTime(
                         Calendar.current.dateComponents([.hour, .minute], from: date), for: slot)
                 }
