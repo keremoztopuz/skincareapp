@@ -204,7 +204,7 @@
 "condition_wrinkles" = "Kırışıklık";
 "condition_eyebags" = "Göz Altı Torbaları";
 "condition_eye_bags" = "Göz Altı Torbaları";
-"condition_healthy" = "Dengeli";
+"condition_healthy" = "Bulgu yok";
 "metric_hydration" = "Nem Görünümü";
 "metric_inflammation" = "Tahriş Görünümü";
 "metric_oiliness" = "Tahmini Yağlılık";
