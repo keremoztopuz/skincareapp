@@ -44,6 +44,11 @@ class CameraViewModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelegate
 
     private let engine = ScoringEngine()
 
+    /// Why the last face crop was refused (a message key), or nil when no
+    /// face was found at all. Set by detectFaceAndCrop before it completes,
+    /// read once the crop comes back empty.
+    private var qualityIssue: String?
+
     // MARK: - Methods
     func checkPermission() {
         wantsSession = true
@@ -196,10 +201,11 @@ class CameraViewModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelegate
             }
 
             guard let croppedImage, faceNormRect != .zero else {
+                let messageKey = self.qualityIssue ?? "analysis_error_face"
                 await MainActor.run {
                     self.isAnalyzing = false
                     self.capturedImage = nil
-                    self.errorMessage = NSLocalizedString("analysis_error_face", comment: "")
+                    self.errorMessage = NSLocalizedString(messageKey, comment: "")
                 }
                 return
             }
@@ -217,6 +223,7 @@ class CameraViewModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelegate
         // and then still make perform() throw, which would fire completion
         // twice — fatal for the checked continuation awaiting it.
         var hasFired = false
+        qualityIssue = nil
         let completion: (UIImage?, CGRect) -> Void = { image, rect in
             guard !hasFired else { return }
             hasFired = true
@@ -258,6 +265,18 @@ class CameraViewModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelegate
             let faceRect = rect.intersection(imageBounds)
 
             if !faceRect.isEmpty, let faceImage = cgImage.cropping(to: faceRect) {
+                // Checked on-device, before upload: a refused photo is never
+                // sent and does not count against the monthly scans.
+                if let issue = PhotoQuality.issue(
+                    faceWidth: box.width,
+                    yaw: face.yaw?.doubleValue,
+                    roll: face.roll?.doubleValue,
+                    brightness: PhotoQuality.brightness(of: faceImage)
+                ) {
+                    self.qualityIssue = issue
+                    completion(nil, .zero)
+                    return
+                }
                 completion(UIImage(cgImage: faceImage), normalizedFaceRect)
             } else {
                 completion(nil, .zero)
