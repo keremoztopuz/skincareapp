@@ -330,6 +330,7 @@ struct MoreView: View {
                 // clearing it would turn "delete my data" into a free-scan
                 // reset.
                 RoutineCompletionStore.shared.removeAll()
+                RoutineReminders.shared.disable()
                 UserDefaults.standard.removeObject(forKey: "hasSeenCameraGuide")
                 aiConsent = false
                 vm.loadProfile()
