@@ -228,9 +228,13 @@ class LocalPersistenceManager {
             let request: NSFetchRequest<RoutineItem> = RoutineItem.fetchRequest()
             request.predicate = NSPredicate(format: "routineTime == %@ AND stepOrder == %d", routineTime, stepOrder)
             // Replace the slot in the same save: failure must preserve the old product.
-            for existing in try context.fetch(request) { context.delete(existing) }
+            let replaced = try context.fetch(request)
+            // The slot keeps its id, so a step already ticked today stays
+            // ticked when its product is swapped.
+            let slotID = replaced.compactMap(\.id).first
+            for existing in replaced { context.delete(existing) }
             let item = RoutineItem(context: context)
-            item.id = UUID()
+            item.id = slotID ?? UUID()
             item.productId = productId
             item.productName = productName
             item.productBrand = productBrand
@@ -286,10 +290,12 @@ class LocalPersistenceManager {
             for suggestion in suggestions {
                 let request: NSFetchRequest<RoutineItem> = RoutineItem.fetchRequest()
                 request.predicate = NSPredicate(format: "routineTime == %@ AND stepOrder == %d", suggestion.routineTime ?? "morning", suggestion.stepOrder)
-                for duplicate in try context.fetch(request) { context.delete(duplicate) }
+                let replaced = try context.fetch(request)
+                let slotID = replaced.compactMap(\.id).first
+                for duplicate in replaced { context.delete(duplicate) }
 
                 let item = RoutineItem(context: context)
-                item.id = UUID()
+                item.id = slotID ?? UUID()
                 item.productId = suggestion.productId
                 item.productName = suggestion.productName
                 item.productBrand = suggestion.productBrand
