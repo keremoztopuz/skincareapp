@@ -343,6 +343,10 @@
 "analysis_error_network" = "Could not reach the analysis service. Check your connection and try again.";
 "analysis_error_busy" = "The analysis service is busy right now. Please try again in a little while.";
 "analysis_error_server" = "The analysis service reported a problem. Please try again later.";
+"analysis_error_too_far" = "Your face is too far away. Hold the phone closer so your face fills the oval. No photo was sent.";
+"analysis_error_angle" = "Look straight at the camera without turning or tilting your head. No photo was sent.";
+"analysis_error_too_dark" = "The photo is too dark. Face a window or a bright light and try again. No photo was sent.";
+"analysis_error_too_bright" = "The photo is too bright. Move out of direct light and try again. No photo was sent.";
 /* Score visualization additions */
 "score_trend" = "Score Trend";
 "overall_band_excellent" = "Excellent";
