@@ -20,7 +20,8 @@
 "good_evening" = "İyi Akşamlar";
 "lets_take_care" = "Bugün cildinize iyi bakalım";
 "skin_analysis" = "Cilt analizi";
-"your_skin_health_avg" = "Cilt Görünümünüz (Ort.)";
+"your_latest_scan" = "Son Taramanız";
+"change_since_last_scan_%lld" = "Son taramaya göre %+lld";
 "your_routine" = "Rutininiz";
 "steps_configured_%lld" = "%lld adım yapılandırıldı";
 "tap_to_setup_routine" = "Kişisel cilt bakım rutininizi oluşturmak için dokunun";
