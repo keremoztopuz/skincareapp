@@ -5,6 +5,7 @@
 
 import Testing
 import Foundation
+import UIKit
 @testable import SkinCare
 
 /// Pure rules behind the UI audit fixes: the history badge, the routine
@@ -162,5 +163,35 @@ struct GeneralCareOrderTests {
     @Test func toleratesShortAndEmptyGroups() {
         #expect(ResultsViewModel.interleave([["c1"], [], ["s1", "s2"]]) == ["c1", "s1", "s2"])
         #expect(ResultsViewModel.interleave([[String]]()).isEmpty)
+    }
+}
+
+/// The on-device photo check that runs before any upload.
+struct PhotoQualityTests {
+    @Test func aWellFramedPhotoPasses() {
+        #expect(PhotoQuality.issue(faceWidth: 0.45, yaw: 0.1, roll: -0.05, brightness: 0.5) == nil)
+        // Older Vision revisions report no angles or brightness: not a reason to refuse.
+        #expect(PhotoQuality.issue(faceWidth: 0.45, yaw: nil, roll: nil, brightness: nil) == nil)
+    }
+
+    @Test func eachProblemHasItsOwnMessage() {
+        #expect(PhotoQuality.issue(faceWidth: 0.1, yaw: 0, roll: 0, brightness: 0.5) == "analysis_error_too_far")
+        #expect(PhotoQuality.issue(faceWidth: 0.45, yaw: 0.8, roll: 0, brightness: 0.5) == "analysis_error_angle")
+        #expect(PhotoQuality.issue(faceWidth: 0.45, yaw: 0, roll: -0.7, brightness: 0.5) == "analysis_error_angle")
+        #expect(PhotoQuality.issue(faceWidth: 0.45, yaw: 0, roll: 0, brightness: 0.05) == "analysis_error_too_dark")
+        #expect(PhotoQuality.issue(faceWidth: 0.45, yaw: 0, roll: 0, brightness: 0.97) == "analysis_error_too_bright")
+    }
+
+    @Test func brightnessReadsTheImage() throws {
+        func solid(_ color: UIColor) -> CGImage {
+            UIGraphicsImageRenderer(size: CGSize(width: 20, height: 20)).image { context in
+                color.setFill()
+                context.fill(CGRect(x: 0, y: 0, width: 20, height: 20))
+            }.cgImage!
+        }
+        let black = try #require(PhotoQuality.brightness(of: solid(.black)))
+        let white = try #require(PhotoQuality.brightness(of: solid(.white)))
+        #expect(black < PhotoQuality.minBrightness)
+        #expect(white > PhotoQuality.maxBrightness)
     }
 }
