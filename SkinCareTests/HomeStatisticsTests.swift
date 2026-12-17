@@ -27,21 +27,28 @@ internal import CoreData
         #expect(vm.scoreTrend.count == min(index + 1, 10))
     }
     #expect(vm.scoreTrend.map(\.score) == (52...61).map(Double.init))
+    // The cards show the newest scan and its change, not an average.
+    #expect(vm.latestOverallScore == 61)
+    #expect(vm.overallChange == 1)
+    #expect(vm.latestHydration == 60)
     let identifiers = vm.scoreTrend.map(\.id)
     let undated = AnalysisRecord(context: context)
     undated.overallScore = 70
     try context.save()
     vm.fetchStatistics(using: manager)
     #expect(vm.scoreTrend.map(\.id) == identifiers)
+    // An undated record never displaces the newest dated scan.
+    #expect(vm.latestOverallScore == 61)
 
     manager.deleteAllUserData()
     vm.fetchStatistics(using: manager)
     #expect(!vm.hasStatistics)
     #expect(vm.scoreTrend.isEmpty)
-    #expect(vm.avgOverallScore == 0)
-    #expect(vm.avgHydration == 0)
-    #expect(vm.avgOiliness == 0)
-    #expect(vm.avgInflammation == 0)
+    #expect(vm.latestOverallScore == 0)
+    #expect(vm.latestHydration == 0)
+    #expect(vm.latestOiliness == 0)
+    #expect(vm.latestInflammation == 0)
+    #expect(vm.overallChange == nil)
 }
 
 @available(iOS 26.0, *)
