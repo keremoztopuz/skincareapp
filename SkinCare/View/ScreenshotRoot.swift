@@ -3,7 +3,7 @@ import SwiftUI
 import TipKit
 
 enum ScreenshotScreen: String {
-    case home, result, regions, recents, compare, search, guide, profile, paywall
+    case home, result, regions, recents, compare, search, guide, profile, paywall, consent
 
     static var current: ScreenshotScreen? {
         UserDefaults.standard.string(forKey: "screenshotScreen").flatMap(Self.init(rawValue:))
@@ -63,6 +63,8 @@ struct ScreenshotRoot: View {
             MainTabView(initialTab: 4)
         case .paywall:
             UpgradeSheetView(context: .onboarding)
+        case .consent:
+            AIConsentView {}
         }
     }
 }
