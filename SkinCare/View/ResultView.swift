@@ -431,6 +431,17 @@ struct ResultView: View {
                                 Image(systemName: routineCreated ? "checkmark.circle.fill" : "calendar.badge.plus")
                                     .font(.scaled(size: 20))
                                 Text(routineCreated ? AppStrings.routineCreated : AppStrings.createRoutine)
+                                // The routine is Pro: say so before the tap
+                                // lands a free user on the paywall.
+                                if !isPremium {
+                                    Text(AppStrings.pro)
+                                        .font(.scaled(size: 12, weight: .bold))
+                                        .foregroundColor(.brandPrimary)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 4)
+                                        .background(Color.white)
+                                        .cornerRadius(Radius.small)
+                                }
                             }
                         }
                         .buttonStyle(PrimaryButtonStyle(isEnabled: !routineCreated))
