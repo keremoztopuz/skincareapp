@@ -25,7 +25,8 @@
 "good_evening" = "Good Evening";
 "lets_take_care" = "Let's take care of your skin today";
 "skin_analysis" = "Skin analysis";
-"your_skin_health_avg" = "Your Skin Overview (Avg.)";
+"your_latest_scan" = "Your Latest Scan";
+"change_since_last_scan_%lld" = "%+lld since your last scan";
 "your_routine" = "Your Routine";
 "steps_configured_%lld" = "%lld steps configured";
 "tap_to_setup_routine" = "Tap to set up your personalized skincare routine";
