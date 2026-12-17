@@ -1,16 +1,16 @@
 "tab_home" = "Ana Sayfa";
 "ai_consent_title" = "AI fotoğraf analizine izin verilsin mi?";
-"ai_consent_body" = "İzninle Skinner, görünür cilt özelliklerini tahmin etmek için yüzünün kırpılmış fotoğrafını, yaşını ve cilt tipini analiz servisimize ve Vertex AI üzerindeki Google Gemini'ye gönderir. Adın ve cinsiyetin gönderilmez. Bu tahminler tıbbi ölçüm veya teşhis değildir.";
-"ai_consent_storage" = "Fotoğrafın ve sonuçların geçmişin için bu cihazda saklanır. Servisimiz gönderilen fotoğrafı kalıcı olarak saklamaz. Google, kötüye kullanım denetimi ve geçici önbellekleme için istek verilerini tutabilir. İzin vermeden geçmişini ve rutinini kullanabilir; sonraki analizler için iznini Ayarlar'dan geri çekebilirsin.";
+"ai_consent_body" = "İzninizle Skinner, görünür cilt özelliklerini tahmin etmek için yüzünüzün kırpılmış fotoğrafını, yaşınızı ve cilt tipinizi analiz servisimize ve Vertex AI üzerindeki Google Gemini'ye gönderir. Adınız ve cinsiyetiniz gönderilmez. Bu tahminler tıbbi ölçüm veya teşhis değildir.";
+"ai_consent_storage" = "Fotoğrafınız ve sonuçlarınız geçmişiniz için bu cihazda saklanır. Servisimiz gönderilen fotoğrafı kalıcı olarak saklamaz. Google, kötüye kullanım denetimi ve geçici önbellekleme için istek verilerini tutabilir. İzin vermeden de geçmişinizi ve rutininizi kullanabilirsiniz; sonraki analizler için izninizi Ayarlar'dan geri çekebilirsiniz.";
 "ai_consent_accept" = "İzin ver ve analizi başlat";
 "ai_consent_decline" = "Şimdi değil";
 "ai_consent_revoke" = "AI paylaşım iznini geri çek";
-"ai_consent_required" = "Analiz başlatmadan önce AI veri paylaşımına izin ver.";
-"analysis_error_face" = "Kadrajda yalnızca bir yüz net görünecek şekilde tekrar dene. Fotoğraf gönderilmedi.";
-"delete_data_failed" = "Verilerin silinemedi. Lütfen tekrar dene.";
-"storage_unavailable_title" = "Geçmişin açılamadı";
-"storage_unavailable_message" = "Kayıtlı verilerin silinmedi. Depolama alanını kontrol edip veya uygulamayı yeniden başlatıp tekrar dene. Geçmişini korumak istiyorsan uygulamayı silme.";
-"purchase_prices_unavailable" = "Mağaza fiyatları alınamadı. Satın almadan önce tekrar dene.";
+"ai_consent_required" = "Analizi başlatmadan önce AI veri paylaşımına izin verin.";
+"analysis_error_face" = "Kadrajda yalnızca bir yüz net görünecek şekilde tekrar deneyin. Fotoğraf gönderilmedi.";
+"delete_data_failed" = "Verileriniz silinemedi. Lütfen tekrar deneyin.";
+"storage_unavailable_title" = "Geçmişiniz açılamadı";
+"storage_unavailable_message" = "Kayıtlı verileriniz silinmedi. Depolama alanını kontrol edin veya uygulamayı yeniden başlatıp tekrar deneyin. Geçmişinizi korumak istiyorsanız uygulamayı silmeyin.";
+"purchase_prices_unavailable" = "Mağaza fiyatları alınamadı. Satın almadan önce tekrar deneyin.";
 "tab_search" = "Arama";
 "tab_camera" = "Kamera";
 "tab_recents" = "Son Analizler";
@@ -37,7 +37,7 @@
 "face_analysis" = "Yüz Analizi";
 "position_face" = "Yüzünüzü oval çerçevenin içine yerleştirin";
 "camera_access_required" = "Kamera Erişimi Gerekli";
-"camera_access_description" = "Cilt fotoğrafı çekmek için kamera erişimine izin ver. AI paylaşımı için ayrıca izin istenir; fotoğrafın ve sonuçların bu cihazdaki geçmişine kaydedilir.";
+"camera_access_description" = "Cilt fotoğrafı çekmek için kamera erişimine izin verin. AI paylaşımı için ayrıca izin istenir; fotoğrafınız ve sonuçlarınız bu cihazdaki geçmişinize kaydedilir.";
 "open_settings" = "Ayarları Aç";
 "ready_to_scan" = "Taramaya Hazır mısınız?";
 "enable_camera_description" = "Cilt analizi yolculuğunuza başlamak için kamera erişimini etkinleştirin.";
@@ -79,7 +79,7 @@
 "onboarding_title_2" = "Yapay Zeka Destekli Cilt Analizi";
 "onboarding_desc_2" = "Yapay zeka cildinizi saniyeler içinde analiz etsin.";
 "onboarding_title_3" = "Güvenli ve Özel";
-"onboarding_desc_3" = "Geçmişin bu cihazda saklanır. İzninle yüz kırpımın, yaşın ve cilt tipin AI analizi için güvenli şekilde gönderilir.";
+"onboarding_desc_3" = "Geçmişiniz bu cihazda saklanır. İzninizle yüz kırpımınız, yaşınız ve cilt tipiniz AI analizi için güvenli şekilde gönderilir.";
 "onboarding_title_4" = "İlerlemenizi Takip Edin";
 "onboarding_desc_4" = "Her analizi kaydedin ve zamanla nasıl geliştiğinizi görün.";
 "back" = "Geri";
@@ -107,15 +107,15 @@
 "results" = "Sonuçlar";
 "condition_scale_hint" = "0 = yok  ·  100 = şiddetli";
 "show_zone_hint" = "Değerlendirilen bölgeyi fotoğrafınızda gösterir";
-"score_trend_empty" = "Gelişimin ilk analizle başlar. İlk puanını eklemek için fotoğraf çek.";
-"score_trend_single" = "Puanının zamanla değişimini görmek için yeni bir analiz ekle.";
-"condition_tip_title" = "Sonuçlarını keşfet";
-"condition_tip_pro_title" = "Pro metriklerin de tıklanabilir";
-"condition_interaction_hint" = "Bir metriğe dokun: varsa fotoğraftaki bölgeleri, yoksa açıklamasını gör.";
+"score_trend_empty" = "Gelişiminiz ilk analizle başlar. İlk puanınızı eklemek için fotoğraf çekin.";
+"score_trend_single" = "Puanınızın zamanla değişimini görmek için yeni bir analiz ekleyin.";
+"condition_tip_title" = "Sonuçlarınızı keşfedin";
+"condition_tip_pro_title" = "Pro metrikleriniz de tıklanabilir";
+"condition_interaction_hint" = "Bir metriğe dokunun: varsa fotoğraftaki bölgeleri, yoksa açıklamasını görün.";
 "condition_regions_unavailable" = "Bölge bilgisi bulunmuyor";
 "condition_photo_missing" = "Bu analizde işaretlenecek kayıtlı fotoğraf yok. Puanını yine de görebilirsin.";
 "condition_regions_legacy" = "Bu analizde kayıtlı bölge bilgisi yok. Bölgeleri kontrol etmek için yeni bir analiz yapabilirsin. Puanını yine de görebilirsin.";
-"condition_regions_empty" = "Bu metrik için bölge bilgisi dönmedi. Bu, puanın sıfır olduğu anlamına gelmez.";
+"condition_regions_empty" = "Bu metrik için bölge bilgisi dönmedi. Bu, puanınızın sıfır olduğu anlamına gelmez.";
 "see_recommendations" = "Önerileri Gör";
 "description" = "Açıklama";
 "active_ingredients" = "Aktif İçerikler";
@@ -287,7 +287,7 @@
 "upgrade_feature_unlimited_recommendations" = "Sınırsız ürün önerisi";
 "terms_of_use" = "Kullanım Koşulları";
 "privacy_policy" = "Gizlilik Politikası";
-"results_not_medical_advice" = "Bunlar fotoğraftan üretilen AI tahminleridir; tıbbi ölçüm veya teşhis değildir. Işık ve açı sonuçları etkileyebilir. Cildinle ilgili endişelerinde bir dermatoloğa danış.";
+"results_not_medical_advice" = "Bunlar fotoğraftan üretilen AI tahminleridir; tıbbi ölçüm veya teşhis değildir. Işık ve açı sonuçları etkileyebilir. Cildinizle ilgili endişeleriniz için bir dermatoloğa danışın.";
 "analysis_failed_title" = "Analiz Başarısız";
 "analysis_error_photo" = "Fotoğraf işlenemedi. Lütfen tekrar deneyin.";
 "analysis_error_model" = "Analiz tamamlanamadı. Lütfen tekrar deneyin.";
@@ -314,7 +314,7 @@
 "delete_all_data_message" = "Profiliniz, analiz geçmişiniz ve rutininiz bu cihazdan kalıcı olarak silinir.";
 "version" = "Sürüm";
 "restore_no_subscription" = "Geri yüklenecek aktif bir abonelik bulunamadı.";
-"restore_success" = "Satın almaların geri yüklendi. Pro aktif.";
+"restore_success" = "Satın alımlarınız geri yüklendi. Pro aktif.";
 "profile_save_error" = "Profilin kaydedilemedi. Lütfen tekrar deneyin.";
 "purchase_pending_message" = "Satın alma onay bekliyor. Onaylandığında Pro otomatik olarak açılacak.";
 
@@ -330,7 +330,7 @@
 "best_value" = "EN AVANTAJLI";
 "one_time" = " tek seferlik";
 "everything_in_pro" = "Pro'daki her şey";
-"pay_once_use_forever" = "Bir kez öde, hep kullan";
+"pay_once_use_forever" = "Bir kez ödeyin, hep kullanın";
 "get_lifetime_access" = "Ömür Boyu Erişim Al";
 "one_time_price_%@" = "Tek seferlik %@. Abonelik yok, yenileme yok.";
 
@@ -354,7 +354,7 @@
 /* UI audit additions */
 "delete_scan_title" = "Bu analiz silinsin mi?";
 "delete_scan_message" = "Bu taramanın fotoğrafı ve skorları cihazdan silinir. Bu işlem geri alınamaz.";
-"ai_consent_revoke_message" = "Yeni taramalarda izin tekrar sorulur. Kayıtlı geçmişin bu cihazda kalır.";
+"ai_consent_revoke_message" = "Yeni taramalarda izin tekrar sorulur. Kayıtlı geçmişiniz bu cihazda kalır.";
 "ai_consent_revoke_confirm" = "Geri çek";
 "metric_direction_hint" = "Nem: yüksek olması iyi · Yağlılık ve Tahriş: düşük olması iyi";
 "products_title" = "Ürünler";
