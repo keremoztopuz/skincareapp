@@ -117,11 +117,24 @@ class HomeViewModel: ObservableObject {
         let keys = ConditionDetector.activeConditions(from: latest).prefix(2).map(\.key)
         var picked: [Product] = []
         var seen = Set<UUID>()
+        var failed = false
         for key in keys {
-            let matches = (try? await CatalogueService.shared.fetchRecommendedProducts(for: key)) ?? []
-            for product in matches where seen.insert(product.id).inserted {
-                picked.append(product)
+            do {
+                let matches = try await CatalogueService.shared.fetchRecommendedProducts(for: key)
+                for product in matches where seen.insert(product.id).inserted {
+                    picked.append(product)
+                }
+            } catch {
+                AppLog.error("Home recommendation fetch failed", error)
+                failed = true
             }
+        }
+
+        // A failed fetch must not count as done for this scan: otherwise
+        // the catalogue fallback stays on screen until the next scan, even
+        // after the network is back. "No match" is a real answer and stays.
+        if failed {
+            personalizedForRecord = nil
         }
 
         if picked.isEmpty {
