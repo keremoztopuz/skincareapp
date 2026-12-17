@@ -376,3 +376,9 @@
 "frequency_as_needed" = "Gerektiğinde";
 "upgrade_feature_routine" = "Kişisel sabah ve akşam rutini";
 "purchase_pending_title" = "Satın alma onay bekliyor";
+
+"see_all" = "Tümünü Gör";
+"all_articles" = "Tüm Makaleler";
+"search_articles" = "Makalelerde ara";
+"all_types" = "Tümü";
+"no_articles_found" = "Makale bulunamadı";
