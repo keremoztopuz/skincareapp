@@ -27,12 +27,8 @@ struct ResultView: View {
     @State private var routineCreated = false
     @State private var routineSaveFailed = false
     @State private var showMissingZones = false
-    @State private var tipsReady = true
 
     private var conditionTip: ConditionInteractionTip { ConditionInteractionTip(isPro: isPremium) }
-    private var tipAnchorKey: String? {
-        visibleReadings.first { $0.isPro == isPremium }?.key
-    }
 
     // Observed so the locked bars unlock the moment the user buys Pro in
     // the upgrade sheet this very screen presents.
@@ -140,7 +136,6 @@ struct ResultView: View {
         self.photo = record?.imageData.flatMap(UIImage.init(data:))
         self.zones = StoredZones.decode(record?.zonesData)
         self._selectedConditionKey = State(initialValue: initialConditionKey)
-        self._tipsReady = State(initialValue: showsInteractionTip)
         self._vm = StateObject(wrappedValue: ResultsViewModel(record: record, isHistorical: isFromRecents))
     }
 
@@ -285,6 +280,15 @@ struct ResultView: View {
                                 .foregroundColor(.gray)
                         }
 
+                        // Inline, in the flow above the rows it explains. As a
+                        // popover anchored to a row it opened while that row
+                        // was still below the fold, pointing at the tab bar
+                        // and covering the score ring.
+                        if showsInteractionTip {
+                            TipView(conditionTip)
+                                .tipBackground(Color.white)
+                        }
+
                         // One card, one axis. The five severities share a
                         // scale, so they belong on a common baseline: in
                         // separate cards they were five unrelated facts and
@@ -292,7 +296,7 @@ struct ResultView: View {
                         VStack(spacing: 0) {
                             let allTitles = visibleReadings.map(\.title)
                             ForEach(visibleReadings) { reading in
-                                let row = Button {
+                                Button {
                                     toggleCondition(reading.key, proxy: scrollProxy)
                                 } label: {
                                     ConditionRow(
@@ -303,12 +307,6 @@ struct ResultView: View {
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityHint(Text("condition_interaction_hint"))
-
-                                if showsInteractionTip {
-                                    row.popoverTip(reading.key == tipAnchorKey && tipsReady && !showUpgrade && !showMissingZones && selectedProduct == nil && !showRoutine ? conditionTip : nil)
-                                } else {
-                                    row
-                                }
                             }
 
                             if !lockedReadings.isEmpty {
@@ -464,10 +462,7 @@ struct ResultView: View {
         // No-op when this screen is a cover; restores the edge pop when
         // Recents pushes it onto a NavigationStack.
         .interactiveSwipeBack()
-        .sheet(isPresented: $showUpgrade, onDismiss: { tipsReady = true }) { UpgradeSheetView() }
-        .onChange(of: showUpgrade) { _, showing in
-            if showing { tipsReady = false }
-        }
+        .sheet(isPresented: $showUpgrade) { UpgradeSheetView() }
         .onChange(of: isPremium) { _, premium in
             if !premium, let key = selectedConditionKey,
                proReadings.contains(where: { $0.key == key }) {
