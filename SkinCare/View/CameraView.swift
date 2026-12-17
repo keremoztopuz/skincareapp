@@ -219,7 +219,14 @@ struct CameraView: View {
                 showGuide = true
             }
             vm.checkPermission()
-            vm.resetScanner()
+            // A scan that finished, or failed, while another tab was showing
+            // is still waiting here. Show it instead of wiping it: the
+            // result is saved either way, but the user never saw it.
+            if vm.analysisRecord != nil && vm.capturedImage != nil && !vm.isAnalyzing {
+                showResult = true
+            } else if vm.errorMessage == nil {
+                vm.resetScanner()
+            }
         }
         .onDisappear {
             isCameraVisible = false
